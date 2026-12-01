@@ -1097,7 +1097,6 @@ def change_proposal_applicant(proposal_applicant, system_user):
     
     proposal_applicant.save()
 
-#TODO check if this is actually still in use (do we ever populate profile in the save requests? Should we?)
 def update_proposal_applicant(proposal, request):
 
     proposal_applicant, created = ProposalApplicant.objects.get_or_create(proposal=proposal)
@@ -1112,7 +1111,7 @@ def update_proposal_applicant(proposal, request):
         proposal_applicant.first_name = proposal_applicant_data['legal_first_name']
         proposal_applicant.last_name = proposal_applicant_data['legal_last_name']
         try:
-            correct_date = datetime.datetime.strptime(proposal_applicant_data['legal_dob'], '%Y-%m-%d').date()
+            correct_date = datetime.datetime.strptime(proposal_applicant_data['legal_dob'], '%d/%m/%Y').date()
         except:
             raise serializers.ValidationError("Incorrect date format for legal date of birth - please update this user's profile")
         proposal_applicant.dob = correct_date
