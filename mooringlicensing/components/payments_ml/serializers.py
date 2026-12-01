@@ -150,8 +150,8 @@ class DcvAdmissionSerializer(serializers.ModelSerializer):
 
 
 class DcvAdmissionArrivalSerializer(serializers.ModelSerializer):
-    arrival_date = serializers.DateField(input_formats=(['%d/%m/%Y']))
-    departure_date = serializers.DateField(input_formats=(['%d/%m/%Y']))
+    arrival_date = serializers.DateField(input_formats=(['%d/%m/%Y','%Y-%m-%d']))
+    departure_date = serializers.DateField(input_formats=(['%d/%m/%Y','%Y-%m-%d']))
 
     def validate(self, data):
         field_errors = {}

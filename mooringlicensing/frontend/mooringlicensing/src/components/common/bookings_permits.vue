@@ -11,6 +11,7 @@
                             name="selectedDate"
                             v-model="selectedDate"
                             :max="today"
+                            @change="lookupEntities"
                         >
                     </div>
                 </div>

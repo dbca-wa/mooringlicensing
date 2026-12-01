@@ -2194,7 +2194,7 @@ class VesselOwnershipViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixin)
                 ## setting the end_date "removes" the vessel from current Approval records
                 for vessel_ownership in affected_vessel_ownerships:
                     try:
-                        vessel_ownership.end_date = datetime.strptime(sale_date,"%d/%m/%Y")
+                        vessel_ownership.end_date = datetime.strptime(sale_date,"%Y-%m-%d")
                         vessel_ownership.save()
                     except:
                         raise serializers.ValidationError("Invalid sale date provided.")
@@ -2338,7 +2338,7 @@ class VesselViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixin, mixins.L
             booking_date_str = request.data.get("selected_date")
             booking_date = None
             if booking_date_str:
-                booking_date = datetime.strptime(booking_date_str, '%d/%m/%Y').date()
+                booking_date = datetime.strptime(booking_date_str, '%Y-%m-%d').date()
                 booking_date = booking_date.strftime('%Y-%m-%d')
             else:
                 booking_date = datetime.now().strftime('%Y-%m-%d')
@@ -2355,7 +2355,7 @@ class VesselViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixin, mixins.L
             selected_date_str = request.data.get("selected_date")
             selected_date = None
             if selected_date_str:
-                selected_date = datetime.strptime(selected_date_str, '%d/%m/%Y').date()
+                selected_date = datetime.strptime(selected_date_str, '%Y-%m-%d').date()
             approval_list = []
             vd_set = VesselDetails.objects.filter(vessel=vessel)
             if selected_date:
@@ -2684,7 +2684,7 @@ class MooringViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixin):
             booking_date_str = request.data.get("selected_date")
             booking_date = None
             if booking_date_str:
-                booking_date = datetime.strptime(booking_date_str, '%d/%m/%Y').date()
+                booking_date = datetime.strptime(booking_date_str, '%Y-%m-%d').date()
                 booking_date = booking_date.strftime('%Y-%m-%d')
             else:
                 booking_date = datetime.now().strftime('%Y-%m-%d')
@@ -2700,7 +2700,7 @@ class MooringViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixin):
             selected_date_str = request.data.get("selected_date")
             selected_date = None
             if selected_date_str:
-                selected_date = datetime.strptime(selected_date_str, '%d/%m/%Y').date()
+                selected_date = datetime.strptime(selected_date_str, '%Y-%m-%d').date()
             if selected_date:
                 approval_list = [approval for approval in mooring.approval_set.filter(start_date__lte=selected_date, expiry_date__gte=selected_date)]
             else:
