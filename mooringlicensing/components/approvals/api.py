@@ -1494,9 +1494,6 @@ class InternalDcvPermitViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixi
         if is_internal(self.request):
             instance = self.get_object()
 
-            mailed_date = None
-            if request.data['mailed_date']:
-                mailed_date = datetime.strptime(request.data['mailed_date'], '%d/%m/%Y').date()
             try:
                 max_sticker_num = int(Sticker.objects.all().aggregate(Max('number'))['number__max'])
             except:
@@ -1506,7 +1503,6 @@ class InternalDcvPermitViewSet(viewsets.GenericViewSet, mixins.RetrieveModelMixi
             sticker_number = '{0:07d}'.format(sticker_number)
             data = {}
             data['number'] = sticker_number
-            data['mailing_date'] = mailed_date
             data['dcv_permit'] = instance.id
             data['status'] = Sticker.STICKER_STATUS_CURRENT
             change_sticker_address = request.data.get('change_sticker_address', False)

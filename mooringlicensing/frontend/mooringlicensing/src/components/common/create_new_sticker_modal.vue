@@ -93,7 +93,6 @@ export default {
             waive_the_fee: false,
             countries: [],
             errors: false,
-            mailed_date: null,
             errorString: '',
             change_sticker_address: false,
             postal_address_line1: '',
@@ -152,7 +151,6 @@ export default {
             vm.$emit("sendData", {
                 "waive_the_fee": vm.waive_the_fee,
                 "approval_id": vm.approval_id,
-                "mailed_date": vm.mailed_date,
                 "change_sticker_address": vm.change_sticker_address,
                 "postal_address_line1": vm.postal_address_line1,
                 "postal_address_line2": vm.postal_address_line2,
