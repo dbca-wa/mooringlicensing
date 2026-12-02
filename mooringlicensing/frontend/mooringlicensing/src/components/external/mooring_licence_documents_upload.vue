@@ -201,15 +201,12 @@ export default {
                     let ret = vm.perform_submit();
 
                     ret.then(data=>{
-
-
                         if (data.body && data.body.internal_submission) {
                             this.$router.push({ name: 'internal-dashboard' })
                         } else {
                             this.$router.push({ name: 'external-dashboard' })
                         }
                     })
-                    this.submitting = false
                 },
                 (res)=>{
                     this.submitting = false
@@ -222,6 +219,7 @@ export default {
                 return res;
             } catch(err){
                 helpers.processError(err)
+                this.submitting = false
             }
         }
     },
