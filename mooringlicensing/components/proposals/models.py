@@ -2642,7 +2642,7 @@ class Proposal(RevisionedMixin):
                 proposal.mooring_authorisation_preference = self.mooring_authorisation_preference
 
                 if self.approval and  self.approval.vessel_ownerships and self.application_type_code == 'mla':
-                    proposal.null_vessel_on_create = not self.approval.vessel_ownerships.count() > 0
+                    proposal.null_vessel_on_create = not self.approval.vessel_ownerships.filter(end_date=None).count() > 0
                 else:
                     proposal.null_vessel_on_create = not self.vessel_on_proposal()
 
