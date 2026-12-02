@@ -1,6 +1,6 @@
 <template>
    <div id="DataTable" >
-      <table class="hover table table-striped table-bordered dt-responsive nowrap" cellspacing="0" width="100%" :id="id">
+      <table class="hover table table-striped table-bordered dt-responsive" cellspacing="0" width="100%" :id="id">
             <thead>
                 <tr>
                     <th
@@ -21,34 +21,44 @@
 <script>
 import $ from 'jquery'
 export default {
-   name : 'DataTable',
-   props:{
-      dtHeaders:{
-         type:Array,
-         required:true
-      },
-      dtOptions: {
-         type:Object,
-         required:true
-     },
-     id:{
-         required:true
-     }
-   },
-   data() {
+    name : 'DataTable',
+    props:{
+        dtHeaders:{
+            type:Array,
+            required:true
+        },
+        dtOptions: {
+            type:Object,
+            required:true
+        },
+        id:{
+            required:true
+        }
+    },
+    data() {
         return {
             table: null,
             vmDataTable: null,
             resizeHandler: null,
         }
     },
-   methods:{
+    methods:{
        initEvents: function () {
             let vm =this;
 
             const options = Object.assign({}, vm.dtOptions);
             vm.vmDataTable = $(vm.table).DataTable(options);
 
+            options.initComplete = function () {
+                $(vm.table).addClass('nowrap');
+
+                vm.vmDataTable.columns.adjust();
+
+                if (vm.vmDataTable.responsive) {
+                    vm.vmDataTable.responsive.recalc();
+                }
+            };
+            
             vm.resizeHandler = function () {
                 if (vm.vmDataTable) {
                     vm.vmDataTable.columns.adjust();
@@ -64,14 +74,23 @@ export default {
                 vm.vmDataTable.draw();
             });
        }
-   },
-   mounted:function () {
-      let vm = this;
-      vm.table =$('#'+vm.id);
-      $.fn.dataTable.ext.errMode = 'throw';
-      vm.initEvents();
-   },
-   beforeUnmount() {
+    },
+    mounted:function () {
+        let vm = this;
+        vm.table =$('#'+vm.id);
+        $.fn.dataTable.ext.errMode = 'throw';
+        vm.initEvents();
+
+        $(vm.table).addClass('nowrap');
+        if (vm.vmDataTable) {
+            vm.vmDataTable.columns.adjust();
+
+            if (vm.vmDataTable.responsive) {
+                vm.vmDataTable.responsive.recalc();
+            }
+        }
+    },
+    beforeUnmount() {
         if (this.resizeHandler) {
             window.removeEventListener('resize', this.resizeHandler);
         }

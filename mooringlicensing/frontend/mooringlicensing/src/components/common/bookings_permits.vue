@@ -22,8 +22,8 @@
                 <div id="spinnerLoader" v-if="dataLoading">
                     <i class="fa fa-4x fa-spinner fa-spin"></i>
                 </div>
-                <div v-else>
-                    <table class="table">
+                <div class="table-responsive" v-else>
+                    <table class="table nowrap">
                         <thead>
                             <tr>
                                 <th>Entity type</th>
@@ -31,7 +31,7 @@
                                 <th>Allocated by</th>
                                 <th>Contact number</th>
                                 <th></th>
-                                <th>Action</th>
+                                <th class="action-column">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -54,7 +54,7 @@
                                         </tr>
                                     </table>
                                 </td>
-                                <td>
+                                <td class="action-column">
                                     <a :href="'#'+approval.id" v-if="approval.approval_type_dict.code == 'aup'"  v-on:click="removeAUPFromMooring(entity.id,approval.id)">Remove</a>
                                 </td>
                             </tr>
@@ -182,9 +182,19 @@ export default {
 </script>
 
 <style lang="css" scoped>
-  #spinnerLoader {
-    width: 100%;
-    text-align: center;
-    padding: 1em 0;
-  }
+    #spinnerLoader {
+        width: 100%;
+        text-align: center;
+        padding: 1em 0;
+    }
+    table.nowrap th,
+    table.nowrap td {
+        white-space: nowrap;
+    }
+    .action-column {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background: white;
+    }
 </style>
