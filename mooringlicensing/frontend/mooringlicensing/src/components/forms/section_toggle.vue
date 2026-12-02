@@ -132,9 +132,9 @@ export default {
     toggle_show_hide: function () {
       this.isCollapsed = !this.isCollapsed;
 
-      setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
-      }, 350);
+      requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+      });
 
       this.$emit("toggle-collapse");
     },
