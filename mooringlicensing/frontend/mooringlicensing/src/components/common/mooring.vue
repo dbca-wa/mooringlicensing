@@ -32,64 +32,63 @@ import {
   api_endpoints
 }
 from '@/utils/hooks'
+import http from "@/utils/fetch";
 
-    export default {
-        name:'mooring',
-        emits: [
-            'mooringPreferenceChanged',
-        ],
-        components:{
-            FormSection,
+export default {
+    name:'mooring',
+    emits: [
+        'mooringPreferenceChanged',
+    ],
+    components:{
+        FormSection,
+    },
+    props:{
+        proposal:{
+            type: Object,
+            required:true
         },
-        props:{
-            proposal:{
-                type: Object,
-                required:true
-            },
-            readonly:{
-                type: Boolean,
-                default: true,
-            },
+        readonly:{
+            type: Boolean,
+            default: true,
         },
-        data:function () {
-            return {
-                selectedMooring: null,
-                mooringBays: [],
+    },
+    data:function () {
+        return {
+            selectedMooring: null,
+            mooringBays: [],
+        }
+    },
+    methods:{
+        mooringPreferenceChanged: async function() {
+            let preferenceChanged = false;
+            if (this.proposal.previous_application_preferred_bay_id !== this.selectedMooring) {
+                preferenceChanged = true;
+            }
+            this.$emit("mooringPreferenceChanged", preferenceChanged);
+        },
+        fetchMooringBays: async function(){
+            const response = await http.get(api_endpoints.mooring_bays);
+            for (let bay of response.body.results) {
+                this.mooringBays.push(bay);
             }
         },
-        methods:{
-            mooringPreferenceChanged: async function() {
+    },
+    mounted:function () {
+        this.$nextTick(async () => {
+            await this.fetchMooringBays();
+            // read in currently selected preference from Proposal
+            if (this.proposal.preferred_bay_id) {
 
-                let preferenceChanged = false;
-                if (this.proposal.previous_application_preferred_bay_id !== this.selectedMooring) {
-                    preferenceChanged = true;
-                }
-                this.$emit("mooringPreferenceChanged", preferenceChanged);
-            },
-            fetchMooringBays: async function(){
-                const response = await this.$http.get(api_endpoints.mooring_bays);
+                this.selectedMooring = this.proposal.preferred_bay_id;
+            }
+            // now read in previously selected mooring bay
+            if (this.proposal && !this.proposal.preferred_bay_id && this.proposal.previous_application_preferred_bay_id) {
+                this.selectedMooring = this.proposal.previous_application_preferred_bay_id;
+            }
+        });
 
-                for (let bay of response.body.results) {
-                    this.mooringBays.push(bay)
-                }
-            },
-        },
-        mounted:function () {
-            this.$nextTick(async () => {
-                await this.fetchMooringBays();
-                // read in currently selected preference from Proposal
-                if (this.proposal.preferred_bay_id) {
-
-                    this.selectedMooring = this.proposal.preferred_bay_id;
-                }
-                // now read in previously selected mooring bay
-                if (this.proposal && !this.proposal.preferred_bay_id && this.proposal.previous_application_preferred_bay_id) {
-                    this.selectedMooring = this.proposal.previous_application_preferred_bay_id;
-                }
-            });
-
-        }
     }
+}
 </script>
 
 <style lang="css" scoped>

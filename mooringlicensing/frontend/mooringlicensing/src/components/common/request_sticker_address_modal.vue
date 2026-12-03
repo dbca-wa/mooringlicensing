@@ -80,7 +80,7 @@
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import { helpers, api_endpoints } from "@/utils/hooks.js"
-
+import http from "@/utils/fetch";
 export default {
     name:'RequestStickerAddressModal',
     emits: [
@@ -118,16 +118,21 @@ export default {
     },
     watch: {
         approval_id: async function(){
-            let vm = this
+            let vm = this;
             // Whenever approval_id is changed, update this.stickers
             if (vm.approval_id){
-                const ret = await vm.$http.get(helpers.add_endpoint_json(api_endpoints.approvals, vm.approval_id + '/stickers'))
+                const ret = await http.get(
+                    helpers.add_endpoint_json(
+                        api_endpoints.approvals,
+                        vm.approval_id + '/stickers'
+                    )
+                );
                 for (let sticker of ret.body.stickers){
-                    sticker.checked = false
+                    sticker.checked = false;
                 }
-                vm.stickers = ret.body.stickers
+                vm.stickers = ret.body.stickers;
             } else {
-                vm.stickers = []
+                vm.stickers = [];
             }
         }
     },
@@ -176,7 +181,7 @@ export default {
         },
         fetchCountries: function () {
             let vm = this;
-            vm.$http.get(api_endpoints.countries).then((response) => {
+            http.get(api_endpoints.countries).then((response) => {
                 vm.countries = response.body;
             });
         },

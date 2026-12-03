@@ -104,7 +104,7 @@ import $ from 'jquery'
 import moment from "moment";
 import FormSection from "@/components/forms/section_toggle.vue"
 import { api_endpoints, helpers } from '@/utils/hooks'
-
+import http from "@/utils/fetch";
 export default {
     name: 'DcvAdmissionArrivalPanel',
     emits: [
@@ -273,8 +273,8 @@ export default {
         },
         fetchData: async function(){
             // Status values
-            const res = await this.$http.get(api_endpoints.daily_admission_url);
-            this.daily_admission_url = res.body.daily_admission_url
+            const res = await http.get(api_endpoints.daily_admission_url);
+            this.daily_admission_url = res.body.daily_admission_url;
         },
         delete_arrival_icon_clicked: function() {
             this.shown = false
