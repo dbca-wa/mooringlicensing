@@ -110,6 +110,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers,api_endpoints} from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Requirement-Detail',
     components:{
@@ -221,55 +222,65 @@ export default {
         },
         fetchContact: function(id){
             let vm = this;
-            vm.$http.get(api_endpoints.contact(id)).then((response) => {
-                vm.contact = response.body; vm.isModalOpen = true;
-            },(error) => {
+            http.get(api_endpoints.contact(id)).then((response) => {
+                vm.contact = response.body;
+                vm.isModalOpen = true;
+            }, (error) => {
                 console.log(error);
-            } );
+            });
         },
         sendData:function(){
             let vm = this;
             vm.errors = false;
             let requirement = JSON.parse(JSON.stringify(vm.requirement));
+
             if (requirement.standard){
                 requirement.free_requirement = '';
-            }
-            else{
+            } else {
                 requirement.standard_requirement = '';
                 $(this.$refs.standard_req).val(null).trigger('change');
             }
+
             if (!requirement.due_date){
                 requirement.due_date = null;
                 requirement.recurrence = false;
                 delete requirement.recurrence_pattern;
-                requirement.recurrence_schedule ? delete requirement.recurrence_schedule : '';
+                requirement.recurrence_schedule
+                    ? delete requirement.recurrence_schedule
+                    : '';
             }
+
             if (vm.requirement.id){
                 vm.updatingRequirement = true;
-                vm.$http.put(helpers.add_endpoint_json(api_endpoints.proposal_requirements,requirement.id),JSON.stringify(requirement),{
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.updatingRequirement = false;
-                        vm.$emit('updatedRequirements');
-                        vm.close();
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                        vm.updatingRequirement = false;
-                    });
+                http.put(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal_requirements,
+                        requirement.id
+                    ),
+                    requirement
+                ).then((response) => {
+                    vm.updatingRequirement = false;
+                    vm.$emit('updatedRequirements');
+                    vm.close();
+                }, (error) => {
+                    vm.errors = true;
+                    vm.errorString = helpers.apiVueResourceError(error);
+                    vm.updatingRequirement = false;
+                });
             } else {
                 vm.addingRequirement = true;
-                vm.$http.post(api_endpoints.proposal_requirements,JSON.stringify(requirement),{
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.addingRequirement = false;
-                        vm.close();
-                        vm.$emit('updatedRequirements');
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.addingRequirement = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+                http.post(
+                    api_endpoints.proposal_requirements,
+                    requirement
+                ).then((response) => {
+                    vm.addingRequirement = false;
+                    vm.close();
+                    vm.$emit('updatedRequirements');
+                }, (error) => {
+                    vm.errors = true;
+                    vm.addingRequirement = false;
+                    vm.errorString = helpers.apiVueResourceError(error);
+                });
             }
         },
         addFormValidations: function() {

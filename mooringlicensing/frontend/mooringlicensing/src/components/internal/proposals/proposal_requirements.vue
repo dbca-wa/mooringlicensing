@@ -47,6 +47,7 @@ from '@/utils/hooks'
 import datatable from '@vue-utils/datatable.vue'
 import RequirementDetail from '@/components/internal/proposals/proposal_add_requirement.vue'
 import FormSection from "@/components/forms/section_toggle.vue"
+import http from "@/utils/fetch";
 export default {
     name: 'InternalProposalRequirements',
     emits: [
@@ -209,6 +210,7 @@ export default {
         },
         removeRequirement(_id){
             let vm = this;
+
             swal({
                 title: "Remove Requirement",
                 text: "Are you sure you want to remove this requirement?",
@@ -217,37 +219,58 @@ export default {
                 confirmButtonText: 'Remove Requirement',
                 confirmButtonColor:'#d9534f'
             }).then(() => {
-                vm.$http.get(helpers.add_endpoint_json(api_endpoints.proposal_requirements,_id+'/discard'))
+                http.get(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal_requirements,
+                        _id + '/discard'
+                    )
+                )
                 .then((response) => {
                     vm.$refs.requirements_datatable.vmDataTable.ajax.reload();
                 }, (error) => {
                     console.log(error);
                 });
+            }, (error) => {
 
-            },(error) => {
             });
         },
         fetchRequirements(){
-
             let vm = this;
-            let url = api_endpoints.proposal_standard_requirements
+            let url = api_endpoints.proposal_standard_requirements;
 
-            vm.$http.get(url, {params: {'application_type_code': vm.proposal.application_type_code}}).then((response) => {
-                vm.requirements = response.body
-            },(error) => {
+            http.get(url, {
+                params: {
+                    'application_type_code': vm.proposal.application_type_code
+                }
+            }).then((response) => {
+                vm.requirements = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
         },
         editRequirement(_id){
             let vm = this;
-            vm.$http.get(helpers.add_endpoint_json(api_endpoints.proposal_requirements,_id)).then((response) => {
+
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.proposal_requirements,
+                    _id
+                )
+            ).then((response) => {
                 this.$refs.requirement_detail.requirement = response.body;
-                this.$refs.requirement_detail.requirement.due_date =  response.body.due_date != null && response.body.due_date != undefined ? moment(response.body.due_date).format('DD/MM/YYYY'): '';
-                response.body.standard ? $(this.$refs.requirement_detail.$refs.standard_req).val(response.body.standard_requirement).trigger('change'): '';
+                this.$refs.requirement_detail.requirement.due_date =
+                    response.body.due_date != null && response.body.due_date != undefined
+                        ? moment(response.body.due_date).format('DD/MM/YYYY')
+                        : '';
+                response.body.standard
+                    ? $(this.$refs.requirement_detail.$refs.standard_req)
+                        .val(response.body.standard_requirement)
+                        .trigger('change')
+                    : '';
                 this.addRequirement();
-            },(error) => {
+            }, (error) => {
                 console.log(error);
-            })
+            });
         },
         updatedRequirements(){
             this.$refs.requirements_datatable.vmDataTable.ajax.reload();
@@ -265,14 +288,22 @@ export default {
                 vm.editRequirement(id);
             });
         },
-        sendDirection(req,direction){
-            let movement = direction == 'down'? 'move_down': 'move_up';
-            this.$http.get(helpers.add_endpoint_json(api_endpoints.proposal_requirements,req+'/'+movement)).then((response) => {
-                this.$refs.requirements_datatable.vmDataTable.ajax.reload()
-            },(error) => {
-                console.log(error);
+        sendDirection(req, direction){
+            let movement = direction == 'down'
+                ? 'move_down'
+                : 'move_up';
 
-            })
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.proposal_requirements,
+                    req + '/' + movement
+                )
+            ).then((response) => {
+                this.$refs.requirements_datatable.vmDataTable.ajax.reload();
+
+            }, (error) => {
+                console.log(error);
+            });
         },
         moveUp(e) {
             // Move the row up

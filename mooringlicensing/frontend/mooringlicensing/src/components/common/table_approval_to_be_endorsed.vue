@@ -20,6 +20,7 @@
 <script>
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints, constants } from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
     name: 'TableCompliances',
     props: {
@@ -247,56 +248,56 @@ export default {
                 vm.declineEndorsement(uuid,mooring_name);
             })
         },
-        approveEndorsement: function(uuid,mooring_name){
-            let vm = this
+        approveEndorsement: function(uuid, mooring_name){
+            let vm = this;
             swal({
                 title: "Endorse Application",
                 text: "Are you sure you want to endorse this application?",
                 type: "warning",
                 showCancelButton: true,
                 confirmButtonText: 'Endorse Application',
-                confirmButtonColor:'#dc3545'
+                confirmButtonColor: '#dc3545'
             }).then(() => {
-                vm.$http.get('/aua_for_endorsement/' + uuid + '/endorse/?mooring_name=' + mooring_name)
-                .then((response) => {
-                    swal(
-                        'Endorsed',
-                        'Application has been endorsed',
-                        'success'
-                    )
-                    vm.$refs.to_be_endorsed_datatable.vmDataTable.draw();
-                }, (error) => {
+                http.get('/aua_for_endorsement/' + uuid + '/endorse/?mooring_name=' + mooring_name)
+                    .then((response) => {
+                        swal(
+                            'Endorsed',
+                            'Application has been endorsed',
+                            'success'
+                        );
+                        vm.$refs.to_be_endorsed_datatable.vmDataTable.draw();
+                    }, (error) => {
 
-                });
-            },(error) => {
+                    });
+
+            }, (error) => {
 
             });
         },
-        declineEndorsement: function(uuid,mooring_name){
-            let vm = this
+        declineEndorsement: function(uuid, mooring_name){
+            let vm = this;
             swal({
                 title: "Decline approval",
                 text: "Are you sure you want to decline approval?",
                 type: "warning",
                 showCancelButton: true,
                 confirmButtonText: 'Decline Approval',
-                confirmButtonColor:'#dc3545'
+                confirmButtonColor: '#dc3545'
             }).then(() => {
-                vm.$http.get('/aua_for_endorsement/' + uuid + '/decline/?mooring_name=' + mooring_name)
-                .then((response) => {
-                    swal(
-                        'Declined',
-                        'Application has been declined',
-                        'success'
-                    )
-                    vm.$refs.to_be_endorsed_datatable.vmDataTable.draw();
-                }, (error) => {
+                http.get('/aua_for_endorsement/' + uuid + '/decline/?mooring_name=' + mooring_name)
+                    .then((response) => {
+                        swal(
+                            'Declined',
+                            'Application has been declined',
+                            'success'
+                        );
+                        vm.$refs.to_be_endorsed_datatable.vmDataTable.draw();
+                    }, (error) => {
 
-                });
-            },(error) => {
+                    });
+            }, (error) => {
 
             });
-
         },
     },
     mounted: function(){

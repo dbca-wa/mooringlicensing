@@ -46,6 +46,7 @@
 <script>
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints, helpers } from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
     name: 'TableStickers',
     emits: [
@@ -457,29 +458,28 @@ export default {
         },
         fetchFilterLists: function(){
             let vm = this;
-
             let include_codes = vm.approvalTypesToDisplay.join(',');
 
             // Application Types
-            vm.$http.get(api_endpoints.approval_types_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.approval_types = response.body
-            },(error) => {
+            http.get(api_endpoints.approval_types_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.approval_types = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
 
             // Years (FeeSeason)
-            vm.$http.get(api_endpoints.fee_seasons_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.fee_seasons = response.body
-            },(error) => {
+            http.get(api_endpoints.fee_seasons_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.fee_seasons = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
 
             // Sticker statuses
-            vm.$http.get(api_endpoints.sticker_status_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.sticker_statuses = response.body
-            },(error) => {
+            http.get(api_endpoints.sticker_status_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.sticker_statuses = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
         },
         updateActionCell: function(sticker){
             let elem = $('#action_cell_contents_id_' + sticker.id)
@@ -561,63 +561,67 @@ export default {
 
             // Listener for thr row
             vm.$refs.stickers_datatable.vmDataTable.on('click', 'td', function(e) {
-
-                let td_link = $(this)
-
-                if (!(td_link.hasClass(vm.td_expand_class_name) || td_link.hasClass(vm.td_collapse_class_name))){
-                    return
+                let td_link = $(this);
+                if (!(td_link.hasClass(vm.td_expand_class_name) || td_link.hasClass(vm.td_collapse_class_name))) {
+                    return;
                 }
 
                 // Get <tr> element as jQuery object
-                let tr = td_link.closest('tr')
+                let tr = td_link.closest('tr');
 
                 // Retrieve sticker id from the id of the <tr>
-                let tr_id = tr.attr('id')
-                let sticker_id = tr_id.replace('sticker_id_', '')
+                let tr_id = tr.attr('id');
+                let sticker_id = tr_id.replace('sticker_id_', '');
 
-                let first_td = tr.children().first()
-                if(first_td.hasClass(vm.td_expand_class_name)){
+                let first_td = tr.children().first();
+
+                if (first_td.hasClass(vm.td_expand_class_name)) {
+
                     // Expand
-                    vm.$http.get(helpers.add_endpoint_json(api_endpoints.stickers, sticker_id)).then(
+                    http.get(helpers.add_endpoint_json(api_endpoints.stickers, sticker_id)).then(
                         res => {
-                            let sticker = res.body
-                            let table_inside = vm.getActionDetailTable(sticker)
-                            let details_elem = $('<tr class="' + vm.sticker_details_tr_class_name + '"><td colspan="' + vm.number_of_columns + '">' + table_inside + '</td></tr>')
-                            details_elem.hide()
-                            details_elem.insertAfter(tr)
+                            let sticker = res.body;
+                            let table_inside = vm.getActionDetailTable(sticker);
+                            let details_elem = $(
+                                '<tr class="' + vm.sticker_details_tr_class_name + '"><td colspan="' +
+                                vm.number_of_columns + '">' + table_inside + '</td></tr>'
+                            );
+
+                            details_elem.hide();
+                            details_elem.insertAfter(tr);
 
                             // Make this sticker action details table Datatable
-                            let my_table = $('#table-sticker-details-' + sticker.id)
+                            let my_table = $('#table-sticker-details-' + sticker.id);
                             my_table.DataTable({
                                 lengthChange: false,
                                 searching: false,
                                 info: false,
                                 paging: false,
                                 order: [[0, 'desc']],
-                            })
-
-                            details_elem.fadeIn(1000)
+                            });
+                            details_elem.fadeIn(1000);
                         },
                         err => {
 
                         }
-                    )
+                    );
+
                     // Change icon class name to vm.td_collapse_class_name
-                    first_td.removeClass(vm.td_expand_class_name).addClass(vm.td_collapse_class_name)
+                    first_td.removeClass(vm.td_expand_class_name).addClass(vm.td_collapse_class_name);
                 } else {
-                    let nextElem = tr.next()
+                    let nextElem = tr.next();
+
                     // Collapse
-                    if(nextElem.is('tr') & nextElem.hasClass(vm.sticker_details_tr_class_name)){
-                        // Sticker details row is already shown.  Remove it.
+                    if (nextElem.is('tr') & nextElem.hasClass(vm.sticker_details_tr_class_name)) {
+                        // Sticker details row is already shown. Remove it.
                         nextElem.fadeOut(500, function(){
-                            nextElem.remove()
-                        })
+                            nextElem.remove();
+                        });
                     }
                     // Change icon class name to vm.td_expand_class_name
-                    // Change icon class name to vm.td_collapse_class_name
-                    first_td.removeClass(vm.td_collapse_class_name).addClass(vm.td_expand_class_name)
+                    first_td.removeClass(vm.td_collapse_class_name).addClass(vm.td_expand_class_name);
                 }
-            })
+            });
         },
     },
     created: function(){

@@ -34,6 +34,7 @@
 <script>
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints, helpers } from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
     name: 'TableMoorings',
     data() {
@@ -284,20 +285,19 @@ export default {
     methods: {
         fetchFilterLists: function () {
             let vm = this;
-
             // Statuses
-            vm.$http.get(api_endpoints.mooring_statuses_dict).then((response) => {
-                vm.mooringStatuses = response.body
+            http.get(api_endpoints.mooring_statuses_dict).then((response) => {
+                vm.mooringStatuses = response.body;
             }, (error) => {
                 console.log(error);
-            })
-            // Mooring Bays
-            vm.$http.get(api_endpoints.mooring_bays).then((response) => {
-                vm.mooringBays = response.body.results
-            }, (error) => {
-                console.log(error);
-            })
+            });
 
+            // Mooring Bays
+            http.get(api_endpoints.mooring_bays).then((response) => {
+                vm.mooringBays = response.body.results;
+            }, (error) => {
+                console.log(error);
+            });
         },
     },
     created: function () {

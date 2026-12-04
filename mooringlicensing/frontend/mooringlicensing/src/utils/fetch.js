@@ -89,8 +89,6 @@ function buildOptions(method, body, options = {}) {
         return config;
     }
 
-    // Legacy vue-resource compatibility:
-    // vm.$http.post(url, JSON.stringify(data))
     if (typeof body === 'string') {
         config.body = body;
 
@@ -102,9 +100,6 @@ function buildOptions(method, body, options = {}) {
         return config;
     }
 
-    // Legacy vue-resource compatibility:
-    // vm.$http.post(url, {})
-    // vm.$http.post(url, { foo: 'bar' })
     if (typeof body === 'object') {
         config.body = JSON.stringify(body);
 

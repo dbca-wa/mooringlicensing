@@ -2,8 +2,8 @@
     <div id="vessels">
         <FormSection label="Registration Details" Index="registration_details" v-if="!forEndorser">
             <div class="row mb-3">
-                <label for="vessel_search" class="col-sm-3 col-form-label">Vessel registration <span style="color: red;">*</span></label>
-                <div class="col-sm-9">
+                <label for="vessel_search" class="col-sm-4 col-form-label">Vessel registration <span style="color: red;">*</span></label>
+                <div class="col-sm-8">
                     <select :disabled="readonly" id="vessel_search" ref="vessel_rego_nos" class="form-control"
                         style="width: 40%">
                         <option></option>
@@ -11,17 +11,17 @@
                 </div>
             </div>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Vessel name <span style="color: red;">*</span></label>
-                <div class="col-sm-9">
+                <label for="" class="col-sm-4 col-form-label">Vessel name <span style="color: red;">*</span></label>
+                <div class="col-sm-6">
                     <input :readonly="readonly" type="text" class="form-control" id="vessel_name" placeholder=""
                         v-model="vessel.vessel_details.vessel_name" required />
                 </div>
             </div>
             <div v-if="!readonly || (vessel.vessel_ownership.individual_owner && vessel.vessel_ownership.owner_name)" class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Registration vessel owner <span style="color: red;">*</span></label>
-                <div v-if="!readonly" class="col-sm-9">
+                <label for="" class="col-sm-4 col-form-label">Registration vessel owner <span style="color: red;">*</span></label>
+                <div v-if="!readonly" class="col-sm-8">
                     <div class="row">
-                        <div class="col-sm-9">
+                        <div class="col-sm-8">
                             <input 
                                 @change="clearOrgName(); setRegisteredOwner(true)"
                                 :disabled="readonly"
@@ -51,16 +51,14 @@
                         </div>
                     </div>
                 </div>
-                <div v-else>
-                    <div class="col-sm-3">
+                <div v-else class="col-sm-6">
                         <input :readonly="readonly" type="text" class="form-control" id="vessel_name" placeholder=""
                         v-model="vessel.vessel_ownership.owner_name" required />
-                    </div>
                 </div>
             </div>
             <transition>
                 <div v-show="companyOwner" class="row mb-3">
-                    <label for="" class="col-sm-3 col-form-label">Company</label>
+                    <label for="" class="col-sm-4 col-form-label">Company</label>
                     <div class="col-sm-8">
                         <select :disabled="readonly" id="company_name" ref="company_name" class="form-control"
                             style="width: 40%" />
@@ -68,7 +66,7 @@
                 </div>
             </transition>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Ownership percentage <span style="color: red;"><span style="color: red;">*</span></span></label>
+                <label for="" class="col-sm-4 col-form-label">Ownership percentage <span style="color: red;"><span style="color: red;">*</span></span></label>
                 <div v-if="individualOwner" class="col-sm-2">
                     <input
                         :readonly="readonly"
@@ -100,8 +98,8 @@
                 </div>
             </div>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Owner name as shown on DoT registration (SURNAME FIRST MIDDLE) <span style="color: red;">*</span></label>
-                <div class="col-sm-9">
+                <label for="" class="col-sm-4 col-form-label">Owner name as shown on DoT registration (SURNAME FIRST MIDDLE) <span style="color: red;">*</span></label>
+                <div class="col-sm-6">
                     <input
                         :readonly="readonly"
                         type="text"
@@ -115,7 +113,7 @@
             </div>
 
             <div v-show="false" class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Permanent or usual place of berthing/mooring of vessel</label>
+                <label for="" class="col-sm-4 col-form-label">Permanent or usual place of berthing/mooring of vessel</label>
                 <div class="col-sm-9">
                     <input :readonly="readonly" type="text" class="col-sm-9 form-control" id="berth_mooring" placeholder=""
                         v-model="vessel.vessel_details.berth_mooring" required="" />
@@ -124,7 +122,7 @@
             <!-- Start:new file field -->
             <transition>
                 <div v-if="showDotRegistrationPapers" class="row mb-3">
-                    <label for="" class="col-sm-3 col-form-label">Copy of registration papers <span style="color: red;">*</span></label>
+                    <label for="" class="col-sm-4 col-form-label">Copy of registration papers <span style="color: red;">*</span></label>
                     <div class="col-sm-9">
                         <FileField
                             :readonly="hinReadonly"
@@ -142,7 +140,7 @@
 
             <transition>
                 <div v-if="showProofOfVesselOwnership" class="row mb-3">
-                    <label for="" class="col-sm-3 col-form-label">A statutory declaration is required as proof of vessel ownership <span style="color: red;">*</span></label>
+                    <label for="" class="col-sm-4 col-form-label">A statutory declaration is required as proof of vessel ownership <span style="color: red;">*</span></label>
                     <div class="col-sm-9" v-if="proposal && proposal.stat_dec_form">
                         Download form <a target="_blank" :href="proposal.stat_dec_form">here</a>
                     </div>
@@ -163,28 +161,28 @@
         </FormSection>
         <FormSection label="Vessel Details" Index="vessel_details">
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Vessel length (m) <span style="color: red;">*</span></label>
+                <label for="" class="col-sm-4 col-form-label">Vessel length (m) <span style="color: red;">*</span></label>
                 <div class="col-sm-2">
                     <input :readonly="readonly" type="number" min="1" class="form-control" id="vessel_length" placeholder=""
                         v-model="vessel.vessel_details.vessel_length" required="" @change="emitVesselLength" />
                 </div>
             </div>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Displacement tonnage <span style="color: red;">*</span></label>
+                <label for="" class="col-sm-4 col-form-label">Displacement tonnage <span style="color: red;">*</span></label>
                 <div class="col-sm-2">
                     <input :readonly="readonly" type="number" min="1" class="form-control" id="displacement_tonnage"
                         placeholder="" v-model="vessel.vessel_details.vessel_weight" required="" />
                 </div>
             </div>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Draft (m) <span style="color: red;">*</span></label>
+                <label for="" class="col-sm-4 col-form-label">Draft (m) <span style="color: red;">*</span></label>
                 <div class="col-sm-2">
                     <input :readonly="readonly" type="number" min="1" class="form-control" id="draft" placeholder=""
                         v-model="vessel.vessel_details.vessel_draft" required="" />
                 </div>
             </div>
             <div class="row mb-3">
-                <label for="" class="col-sm-3 col-form-label">Vessel Type <span style="color: red;">*</span></label>
+                <label for="" class="col-sm-4 col-form-label">Vessel Type <span style="color: red;">*</span></label>
                 <div class="col-sm-4">
                     <select :disabled="readonly" class="form-select" style="width:40%"
                         v-model="vessel.vessel_details.vessel_type">
@@ -201,7 +199,7 @@
 import $ from 'jquery'
 import FormSection from '@/components/forms/section_toggle.vue'
 import FileField from '@/components/forms/filefield_immediate.vue'
-
+import http from "@/utils/fetch";
 import {
     api_endpoints,
     helpers
@@ -494,15 +492,16 @@ export default {
             this.temporary_document_collection_id = temp_doc_id;
         },
         retrieveIndividualOwner: async function () {
+
             if (this.individualOwner && this.vessel.id) {
                 const url = api_endpoints.lookupIndividualOwnership(this.vessel.id);
-                const res = await this.$http.post(url);
+                const res = await http.post(url);
                 if (res.body) {
                     let vesselOwnership = Object.assign({}, res.body);
                     vesselOwnership.individual_owner = true;
                     vesselOwnership.company_ownership = {
                         company: {}
-                    }
+                    };
                     this.vessel.vessel_ownership = Object.assign({}, vesselOwnership);
                     this.vessel = Object.assign({}, this.vessel);
                 }
@@ -670,7 +669,8 @@ export default {
                     }
                     let data = e.params.data;
                     vm.$nextTick(async () => {
-                        let max_length = 0
+                        let max_length = 0;
+
                         if (!data.tag) {
                             var error_status = null;
                             // fetch draft/approved vessel
@@ -680,48 +680,51 @@ export default {
                                 error_status = e.status;
                                 console.error(e);
                             } finally {
-                                if (error_status == '400'){
-                                    //empty the search
+                                if (error_status == '400') {
+                                    // empty the search
                                     var searchValue = "";
                                     var err = "The selected vessel is already listed with RIA under another owner";
+
                                     await swal({
                                         title: 'Selection Error',
                                         text: err,
                                         type: "error",
-                                    })
+                                    });
+
                                     vm.vessel.rego_no = null;
                                     var option = new Option(searchValue, searchValue, true, true);
                                     $(vm.$refs.vessel_rego_nos).append(option).trigger('change');
-                                    
-                                } 
+                                }
                                 // retrieve list of Vessel Owners
-                                const res = await vm.$http.get(`${api_endpoints.vessel}${data.id}/lookup_vessel_ownership`);
+                                const res = await http.get(
+                                    `${api_endpoints.vessel}${data.id}/lookup_vessel_ownership`
+                                );
                                 await vm.parseVesselOwnershipList(res);
-                                
                                 try {
-                                    const res_for_length = await vm.$http.get(`${api_endpoints.proposal}${vm.proposal.id}/get_max_vessel_length_for_aa_component?vid=${data.id}`);
-                                    vm.max_vessel_length_for_aa_component = res_for_length.body.max_length
+                                    const res_for_length = await http.get(
+                                        `${api_endpoints.proposal}${vm.proposal.id}/get_max_vessel_length_for_aa_component?vid=${data.id}`
+                                    );
+                                    vm.max_vessel_length_for_aa_component =
+                                        res_for_length.body.max_length;
                                 } catch(e) {
                                     console.error(e);
                                 }
-                                
                             }
                         } else {
                             const validatedRego = vm.validateRegoNo(data.id);
-
-                            vm.vessel = Object.assign({},
+                            vm.vessel = Object.assign(
+                                {},
                                 {
                                     new_vessel: true,
                                     rego_no: validatedRego,
-                                    vessel_details: {
-                                    },
+                                    vessel_details: {},
                                     vessel_ownership: {
-                                        company_ownership: {
-                                        }
+                                        company_ownership: {}
                                     }
-                                });
+                                }
+                            );
                             // Get minimum Max vessel length which doesn't require payments
-                            vm.max_vessel_length_for_aa_component = 0
+                            vm.max_vessel_length_for_aa_component = 0;
                         }
                     });
                 }).
@@ -795,30 +798,29 @@ export default {
             }
         },
         fetchVesselTypes: async function () {
-            const response = await this.$http.get(api_endpoints.vessel_types_dict);
+            const response = await http.get(api_endpoints.vessel_types_dict);
             for (let vessel_type of response.body) {
-                this.vesselTypes.push(vessel_type)
+                this.vesselTypes.push(vessel_type);
             }
         },
         lookupCompanyOwnership: async function (id) {
             const url = api_endpoints.lookupCompanyOwnership(id);
             const payload = {
                 "vessel_id": this.vessel.id,
-            }
-            const res = await this.$http.post(url, payload);
+            };
+            const res = await http.post(url, payload);
             const companyOwnershipData = res.body;
+
             if (companyOwnershipData && companyOwnershipData.company) {
                 this.vessel.vessel_ownership.company_ownership = Object.assign({}, res.body);
                 this.vessel = Object.assign({}, this.vessel);
             }
         },
-
         lookupVessel: async function (id) {
             const url = api_endpoints.lookupVessel(id);
             await this.fetchReadonlyVesselCommon(url);
         },
         fetchDraftData: function () {
-
             this.vessel.rego_no = this.proposal.rego_no;
             this.vessel.id = this.proposal.vessel_id;
             let vessel_details = {};
@@ -850,11 +852,12 @@ export default {
             }
         },
         fetchReadonlyVesselCommon: async function (url) {
-            const res = await this.$http.get(url);
+            const res = await http.get(url);
             const vesselData = res.body;
+
             // read in vessel ownership data from Proposal if in Draft status
             if (this.proposal && this.proposal.processing_status === 'Draft' && !this.proposal.pending_amendment_request) {
-                if (vesselData && vesselData.rego_no ) {
+                if (vesselData && vesselData.rego_no) {
                     this.vessel.vessel_details = Object.assign({}, vesselData.vessel_details);
                     if (Object.keys(vesselData.vessel_ownership).length) {
                         this.vessel.vessel_ownership = Object.assign({}, vesselData.vessel_ownership);
@@ -876,7 +879,7 @@ export default {
         let consoleColour = 'color: #000099'
         this.$nextTick(async () => {
             await this.fetchVesselTypes();
-            
+
             if (this.proposal){
                 // fetches vessel data from proposal (saved as draft)
                 await this.fetchDraftData();
@@ -885,22 +888,23 @@ export default {
                 const url = api_endpoints.lookupVesselOwnership(this.$route.params.vessel_id);
                 this.fetchReadonlyVesselCommon(url);
             }
+
             this.initialiseRegoNoSelect();
             this.initialiseCompanyNameSelect();
             this.addEventListeners();
 
             // read in Renewal/Amendment vessel details
             if (!(
-                (!this.keep_current_vessel && this.proposal && this.proposal.proposal_type.code !== 'new') ||
-                (!this.keep_current_vessel) ||
-                (this.proposal && this.proposal.pending_amendment_request)
-            ) && 
+                    (!this.keep_current_vessel && this.proposal && this.proposal.proposal_type.code !== 'new') ||
+                    (!this.keep_current_vessel) ||
+                    (this.proposal && this.proposal.pending_amendment_request)
+                ) &&
                 (this.proposal && this.proposal.processing_status === 'Draft' &&
-                !this.proposal.vessel_details_id && 
-                (this.proposal.proposal_type.code !== 'new' || this.proposal.application_type_code === 'mla') &&
-                !this.vessel.rego_no
+                    !this.proposal.vessel_details_id &&
+                    (this.proposal.proposal_type.code !== 'new' || this.proposal.application_type_code === 'mla') &&
+                    !this.vessel.rego_no
                 )
-            ) 
+            )
             {
                 let vm = this;
                 let res = null;
@@ -910,16 +914,17 @@ export default {
                         api_endpoints.proposal,
                         this.proposal.waiting_list_application_id + '/fetch_vessel/'
                     );
-                    res = await this.$http.get(url);
+
+                    res = await http.get(url);
                 } else if (this.proposal.previous_application_vessel_details_id) {
                     // check vessel ownership on the previous application
                     const url = helpers.add_endpoint_join(
                         api_endpoints.proposal,
                         this.proposal.previous_application_id + '/fetch_vessel/'
                     );
-                    res = await this.$http.get(url);
-                }
 
+                    res = await http.get(url);
+                }
 
                 if (!this.proposal.rego_no && res && res.body && !res.body.vessel_ownership.end_date) {
                     try {
@@ -937,7 +942,7 @@ export default {
                         this.vessel.vessel_ownership.individual_owner = res.body.vessel_ownership.individual_owner;
                         this.vessel.vessel_ownership.owner = res.body.vessel_ownership.owner;
                         this.vessel.vessel_ownership.proposal_id = res.body.vessel_ownership.proposal_id;
-                        
+
                         this.vessel.vessel_details.berth_mooring = res.body.vessel_details.berth_mooring;
                         this.vessel.vessel_details.created = res.body.vessel_details.created;
                         this.vessel.vessel_details.id = res.body.vessel_details.id;
@@ -951,12 +956,13 @@ export default {
                         this.vessel.vessel_details.vessel_type = res.body.vessel_details.vessel_type;
                         this.vessel.vessel_details.vessel_type_display = res.body.vessel_details.vessel_type_display;
                         this.vessel.vessel_details.vessel_weight = res.body.vessel_details.vessel_weight;
-                        
+
                         const payload = {
                             id: this.vessel.id,
                             tag: false,
                             selected: true,
-                        }
+                        };
+
                         $(vm.$refs.vessel_rego_nos).trigger({
                             type: 'select2:select',
                             params: {
@@ -968,6 +974,7 @@ export default {
                     }
                 }
             }
+        
             // read in dot_name
             if (this.vessel.vessel_ownership && this.vessel.vessel_ownership.dot_name) {
                 this.dotName = this.vessel.vessel_ownership.dot_name;
@@ -983,8 +990,10 @@ export default {
     },
     created: async function () {
         if (this.proposal){
-            let res = await this.$http.get(`${api_endpoints.proposal}${this.proposal.id}/get_max_vessel_length_for_main_component?uuid=${this.proposal.uuid}`);
-            this.max_vessel_length_tuple = res.body
+            let res = await http.get(
+                `${api_endpoints.proposal}${this.proposal.id}/get_max_vessel_length_for_main_component?uuid=${this.proposal.uuid}`
+            );
+            this.max_vessel_length_tuple = res.body;
         }
     },
 }

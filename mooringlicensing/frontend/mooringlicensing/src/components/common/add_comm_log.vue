@@ -172,6 +172,7 @@ import $ from "jquery";
 import modal from "@vue-utils/bootstrap-modal.vue";
 import alert from "@vue-utils/alert.vue";
 import { helpers } from "@/utils/hooks";
+import http from "@/utils/fetch";
 export default {
   name: "Add-Comms",
   emits: [
@@ -312,10 +313,13 @@ export default {
       this.attachAnother();
     },
     sendData: function () {
+
         let vm = this;
+
         vm.errors = false;
 
         let comms = new FormData();
+
         comms.append("to", this.to);
         comms.append("fromm", this.from);
         comms.append("type", this.log_type);
@@ -330,12 +334,13 @@ export default {
 
         vm.addingComms = true;
 
-        vm.$http.post(vm.url, comms)
+        http.post(vm.url, comms)
             .then((response) => {
                 vm.addingComms = false;
                 vm.close();
                 vm.$emit("added");
-            }, (error) => {
+            })
+            .catch((error) => {
                 vm.errors = true;
                 vm.addingComms = false;
                 vm.errorString = helpers.apiVueResourceError(error);

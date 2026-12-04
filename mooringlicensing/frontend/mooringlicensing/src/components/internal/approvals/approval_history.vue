@@ -29,7 +29,7 @@ import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import { helpers, api_endpoints, constants } from "@/utils/hooks.js"
 import datatable from '@/utils/vue/datatable.vue'
-
+import http from "@/utils/fetch";
 export default {
     name:'approvalHistory',
     components:{
@@ -235,12 +235,13 @@ export default {
             $('.has-error').removeClass('has-error');
         },
         fetchApprovalDetails: async function() {
-            const res = await this.$http.get(api_endpoints.lookupApprovalDetails(this.approvalId));
+            const res = await http.get(
+                api_endpoints.lookupApprovalDetails(this.approvalId)
+            );
             if (res.ok) {
                 this.approvalDetails = Object.assign({}, res.body);
             }
         },
-
     },
     created: function() {
         this.$nextTick(()=>{

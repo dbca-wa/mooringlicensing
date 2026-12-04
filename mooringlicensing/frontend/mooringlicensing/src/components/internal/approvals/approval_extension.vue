@@ -50,6 +50,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers,api_endpoints} from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Extend-Approval',
     emits: [
@@ -110,23 +111,29 @@ export default {
             let approval = JSON.parse(JSON.stringify(vm.approval));
             vm.extendingApproval = true;
 
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals,vm.approval_id+'/approval_extension'),JSON.stringify(approval),{
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.extendingApproval = false;
-                        vm.approval={};
-                        vm.close();
-                        swal(
-                             'Extend',
-                             'The expiry date of this Approval will be updated',
-                             'success'
-                        );
-                        vm.$emit('refreshFromResponse',response);
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.extendingApproval = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    vm.approval_id + '/approval_extension'
+                ),
+                approval
+            ).then((response) => {
+                vm.extendingApproval = false;
+                vm.approval = {};
+                vm.close();
+
+                swal(
+                    'Extend',
+                    'The expiry date of this Approval will be updated',
+                    'success'
+                );
+
+                vm.$emit('refreshFromResponse', response);
+            }, (error) => {
+                vm.errors = true;
+                vm.extendingApproval = false;
+                vm.errorString = helpers.apiVueResourceError(error);
+            });
         },
         addFormValidations: function() {
             let vm = this;

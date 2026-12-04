@@ -148,7 +148,7 @@ import CreateNewStickerModal from "@/components/common/create_new_sticker_modal.
 import RequestNewStickerModal from "@/components/common/request_new_sticker_modal.vue"
 import RequestStickerAddressModal from "@/components/common/request_sticker_address_modal.vue"
 import SwapMooringsModal from "@/components/common/swap_moorings_modal.vue"
-import http from '@/utils/vue-resource-shim'
+import http from "@/utils/fetch";
 import { api_endpoints, helpers }from '@/utils/hooks'
 
 export default {
@@ -906,83 +906,111 @@ export default {
     },
     methods: {
         sendDataForSwapMoorings: function(params){
-
-            let vm = this
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals, params.approval_id + '/swap_moorings'), params).then(
+            let vm = this;
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    params.approval_id + '/swap_moorings'
+                ),
+                params
+            ).then(
                 res => {
-                   vm.$router.push('/internal/')
+                    vm.$router.push('/internal/');
                 },
                 err => {
-                    vm.$refs.swap_moorings_modal.isModalOpen = false
+                    vm.$refs.swap_moorings_modal.isModalOpen = false;
                     swal({
                         title: "Swap Moorings",
                         text: err.body,
                         type: "error",
-                    })
+                    });
                 }
-            )
+            );
         },
         sendDataForCreateNewSticker: function(params){
-            let vm = this
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals, params.approval_id + '/create_new_sticker'), params).then(
+            let vm = this;
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    params.approval_id + '/create_new_sticker'
+                ),
+                params
+            ).then(
                 res => {
-                    helpers.post_and_redirect('/sticker_replacement_fee/', {'csrfmiddlewaretoken' : vm.csrf_token, 'data': JSON.stringify(res.body)});
+                    helpers.post_and_redirect('/sticker_replacement_fee/', {
+                        'csrfmiddlewaretoken': vm.csrf_token,
+                        'data': JSON.stringify(res.body)
+                    });
                 },
                 err => {
-                    vm.$refs.create_new_sticker_modal.processing = false
-                    vm.$refs.create_new_sticker_modal.isModalOpen = false
-                    vm.$refs.create_new_sticker_modal.replacementFee = false
-                    vm.$refs.create_new_sticker_modal.missing_sticker_message = ""
+                    vm.$refs.create_new_sticker_modal.processing = false;
+                    vm.$refs.create_new_sticker_modal.isModalOpen = false;
+                    vm.$refs.create_new_sticker_modal.replacementFee = false;
+                    vm.$refs.create_new_sticker_modal.missing_sticker_message = "";
                     swal({
                         title: "Request New Sticker",
                         text: err.body,
                         type: "error",
-                    })
+                    });
                 }
-            )  
+            );
         },
         sendDataForNewSticker: function(params){
-            let vm = this
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals, params.approval_id + '/request_new_stickers'), params).then(
+            let vm = this;
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    params.approval_id + '/request_new_stickers'
+                ),
+                params
+            ).then(
                 res => {
-                    helpers.post_and_redirect('/sticker_replacement_fee/', {'csrfmiddlewaretoken' : vm.csrf_token, 'data': JSON.stringify(res.body)});
+                    helpers.post_and_redirect('/sticker_replacement_fee/', {
+                        'csrfmiddlewaretoken': vm.csrf_token,
+                        'data': JSON.stringify(res.body)
+                    });
                 },
                 err => {
-                    vm.$refs.request_new_sticker_modal.processing = false
-                    vm.$refs.request_new_sticker_modal.isModalOpen = false
+                    vm.$refs.request_new_sticker_modal.processing = false;
+                    vm.$refs.request_new_sticker_modal.isModalOpen = false;
                     swal({
                         title: "Request New Sticker",
                         text: err.body,
                         type: "error",
-                    })
+                    });
                 }
-            )
+            );
         },
         sendDataForStickerAddress: function(params){
-            let vm = this
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals, params.approval_id + '/change_sticker_addresses'), params).then(
+            let vm = this;
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    params.approval_id + '/change_sticker_addresses'
+                ),
+                params
+            ).then(
                 res => {
                     vm.$router.go();
                 },
                 err => {
-                    vm.$refs.request_sticker_address_modal.processing = false
-                    vm.$refs.request_sticker_address_modal.isModalOpen = false
+                    vm.$refs.request_sticker_address_modal.processing = false;
+                    vm.$refs.request_sticker_address_modal.isModalOpen = false;
                     swal({
                         title: "Request New Sticker",
                         text: err.body,
                         type: "error",
-                    })
+                    });
                 }
-            )
+            );
         },
         fetchProfile: function(){
             let vm = this;
             http.get(api_endpoints.profile).then((response) => {
-                vm.profile = response.body
+                vm.profile = response.body;
+            }, (error) => {
 
-            },(error) => {
-
-            })
+            });
         },
         offerMooringLicence: function(id){
             this.selectedWaitingListAllocationId = parseInt(id);
@@ -1144,7 +1172,7 @@ export default {
         },
         fetchFilterLists: async function(){
             // Status values
-            const statusRes = await this.$http.get(api_endpoints.approval_statuses_dict);
+            const statusRes = await http.get(api_endpoints.approval_statuses_dict);
             for (let s of statusRes.body) {
                 if (this.wlaDash && !(['extended', 'awaiting_payment', 'approved'].includes(s.code))) {
                     this.statusValues.push(s);
@@ -1152,23 +1180,27 @@ export default {
                     this.statusValues.push(s);
                 }
             }
+
             // Approval types
-            const approvalRes = await this.$http.get(api_endpoints.approval_types_dict + '?include_codes=' + this.approvalTypeFilter.join(','));
+            const approvalRes = await http.get(
+                api_endpoints.approval_types_dict + '?include_codes=' + this.approvalTypeFilter.join(',')
+            );
             for (let t of approvalRes.body) {
                 if (t.code !== 'wla') {
                     this.approvalTypes.push(t);
                 }
             }
+
             // Mooring bays
-            const mooringBayRes = await this.$http.get(api_endpoints.mooring_bays);
+            const mooringBayRes = await http.get(api_endpoints.mooring_bays);
             for (let b of mooringBayRes.body.results) {
                 this.mooringBays.push(b);
             }
         },
         reissueApproval:function (proposal_id) {
             let vm = this;
-            let new_status = 'with_assessor'
-            let data = {'status': new_status}
+            let new_status = 'with_assessor';
+            let data = {'status': new_status};
             swal({
                 title: "Reissue Approval",
                 text: "Are you sure you want to reissue this approval?",
@@ -1176,28 +1208,30 @@ export default {
                 showCancelButton: true,
                 confirmButtonText: 'Reissue approval',
             }).then(() => {
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal,(proposal_id+'/reissue_approval')),JSON.stringify(data),{
-                emulateJSON:true,
-                })
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        proposal_id + '/reissue_approval'
+                    ),
+                    data
+                )
                 .then((response) => {
-
                     vm.$router.push({
-                    name:"internal-proposal",
-                    params:{proposal_id:proposal_id}
+                        name: "internal-proposal",
+                        params: { proposal_id: proposal_id }
                     });
                 }, (error) => {
                     console.log(error);
                     swal({
-                    title: "Reissue Approval",
-                    text: error.body,
-                    type: "error",
-                    })
+                        title: "Reissue Approval",
+                        text: error.body,
+                        type: "error",
+                    });
                 });
-            },(error) => {
+            }, (error) => {
 
             });
         },
-
         reinstateApproval:function (approval_id) {
             let vm = this;
             swal({
@@ -1207,26 +1241,29 @@ export default {
                 showCancelButton: true,
                 confirmButtonText: 'Reinstate approval',
             }).then(() => {
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals,(approval_id+'/approval_reinstate')),{
-
-                })
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.approvals,
+                        approval_id + '/approval_reinstate'
+                    ),
+                    {}
+                )
                 .then((response) => {
                     swal(
                         'Reinstate',
                         'Your approval has been reinstated',
                         'success'
-                    )
+                    );
                     vm.$refs.approvals_datatable.vmDataTable.ajax.reload();
-
                 }, (error) => {
                     console.log(error);
                     swal({
-                    title: "Reinstate Approval",
-                    text: error.body,
-                    type: "error",
-                    })
+                        title: "Reinstate Approval",
+                        text: error.body,
+                        type: "error",
+                    });
                 });
-            },(error) => {
+            }, (error) => {
 
             });
         },
@@ -1277,7 +1314,6 @@ export default {
                 this.$refs.approval_history.isModalOpen = true;
             });
         },
-
         renewApproval:function (proposal_id) {
             let vm = this;
             swal({
@@ -1287,28 +1323,30 @@ export default {
                 showCancelButton: true,
                 confirmButtonText: 'Renew approval',
             }).then(() => {
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal,(proposal_id+'/renew_amend_approval_wrapper')) + '?type=renew', {
-
-                })
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        proposal_id + '/renew_amend_approval_wrapper'
+                    ) + '?type=renew',
+                    {}
+                )
                 .then((response) => {
                     vm.$router.push({
-                        name:"draft_proposal",
-                        params:{proposal_id: response.body.id}
-                   });
-
+                        name: "draft_proposal",
+                        params: { proposal_id: response.body.id }
+                    });
                 }, (error) => {
                     console.log(error);
                     swal({
-                    title: "Renew Approval",
-                    text: error.body,
-                    type: "error",
-                    })
+                        title: "Renew Approval",
+                        text: error.body,
+                        type: "error",
+                    });
                 });
-            },(error) => {
+            }, (error) => {
 
             });
         },
-
         amendApproval:function (proposal_id, approval_type_name) {
             let vm = this;
             swal({
@@ -1318,31 +1356,31 @@ export default {
                 showCancelButton: true,
                 confirmButtonText: 'Amend',
             }).then(() => {
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal,(proposal_id+'/renew_amend_approval_wrapper')) + '?type=amend', {
-
-                })
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        proposal_id + '/renew_amend_approval_wrapper'
+                    ) + '?type=amend',
+                    {}
+                )
                 .then((response) => {
-                   vm.$router.push({
-                        name:"draft_proposal",
-                        params:{proposal_id: response.body.id}
-                   });
-
+                    vm.$router.push({
+                        name: "draft_proposal",
+                        params: { proposal_id: response.body.id }
+                    });
                 }, (error) => {
                     console.log(error);
                     swal({
-                    title: "Amend Approval",
-                    text: error.body,
-                    type: "error",
-                    })
-
+                        title: "Amend Approval",
+                        text: error.body,
+                        type: "error",
+                    });
                 });
-            },(error) => {
+            }, (error) => {
 
             });
         },
-
-
-    },
+    },  
     created: async function(){
         await this.fetchFilterLists();
         await this.fetchProfile();

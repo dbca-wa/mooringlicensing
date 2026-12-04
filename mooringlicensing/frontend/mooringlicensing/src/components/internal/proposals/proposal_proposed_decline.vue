@@ -35,6 +35,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import { helpers, api_endpoints, constants } from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Decline-Proposal',
     emits: [
@@ -126,36 +127,44 @@ export default {
             this.validation_form.resetForm();
         },
         sendData:function(){
-
             let vm = this;
             vm.errors = false;
             let decline = JSON.parse(JSON.stringify(vm.decline));
             vm.decliningProposal = true;
+
             if (vm.callFinalDecline){
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, vm.proposal.id + '/final_decline'), JSON.stringify(decline), {
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.decliningProposal = false;
-                        vm.close();
-                        vm.$emit('refreshFromResponse',response);
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.decliningProposal = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/final_decline'
+                    ),
+                    decline
+                ).then((response) => {
+                    vm.decliningProposal = false;
+                    vm.close();
+                    vm.$emit('refreshFromResponse', response);
+                }, (error) => {
+                    vm.errors = true;
+                    vm.decliningProposal = false;
+                    vm.errorString = helpers.apiVueResourceError(error);
+                });
             } else {
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, vm.proposal.id + '/proposed_decline'), JSON.stringify(decline), {
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.decliningProposal = false;
-                        vm.close();
-                        vm.$emit('refreshFromResponse',response);
-                        vm.$router.push({ path: '/internal' }); //Navigate to dashboard after propose decline.
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.decliningProposal = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/proposed_decline'
+                    ),
+                    decline
+                ).then((response) => {
+                    vm.decliningProposal = false;
+                    vm.close();
+                    vm.$emit('refreshFromResponse', response);
+                    vm.$router.push({ path: '/internal' }); // Navigate to dashboard after propose decline.
+                }, (error) => {
+                    vm.errors = true;
+                    vm.decliningProposal = false;
+                    vm.errorString = helpers.apiVueResourceError(error);
+                });
             }
         },
         addFormValidations: function() {

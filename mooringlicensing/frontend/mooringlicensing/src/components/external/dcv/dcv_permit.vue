@@ -96,7 +96,7 @@
 import $ from 'jquery'
 import FormSection from "@/components/forms/section_toggle.vue"
 import { api_endpoints, helpers } from '@/utils/hooks'
-
+import http from "@/utils/fetch";
 export default {
     name: 'DcvTablePage',
     data() {
@@ -195,40 +195,43 @@ export default {
         },
         populatePostalAddresses: async function(){
             let vm = this;
-            try{
-                const res = await this.$http.get(api_endpoints.profile);
-                vm.postal_addresses = res.body.postal_address_list
+
+            try {
+                const res = await http.get(api_endpoints.profile);
+                vm.postal_addresses = res.body.postal_address_list;
                 return res;
-            } catch(err){
-                this.processError(err)
+            } catch(err) {
+                this.processError(err);
             }
-            
         },
         lookupDcvVessel: async function(id) {
             try {
-                const res = await this.$http.get(api_endpoints.lookupDcvVessel(id));
+                const res = await http.get(api_endpoints.lookupDcvVessel(id));
                 const vesselData = res.body;
 
-
-                    if (vesselData && vesselData.rego_no) {
-                        this.dcv_permit.dcv_vessel = Object.assign({}, vesselData);
-
-                    }
+                if (vesselData && vesselData.rego_no) {
+                    this.dcv_permit.dcv_vessel = Object.assign({}, vesselData);
+                }
             } catch(e) {
-                if (e.status == '400'){
-                    //empty the search
+                if (e.status == '400') {
+                    // empty the search
                     var searchValue = "";
                     var err = "The selected vessel is already listed with RIA under another owner";
+
                     swal({
                         title: 'Selection Error',
                         text: err,
                         type: "error",
-                    })
-                    
+                    });
+
                     var option = new Option(searchValue, searchValue, true, true);
-                    $(this.$refs.dcv_vessel_rego_nos).append(option).trigger('change');                    
+
+                    $(this.$refs.dcv_vessel_rego_nos)
+                        .append(option)
+                        .trigger('change');
+
                 }
-            } 
+            }
         },
         validateRegoNo: function(data) {
             // force uppercase and no whitespace
@@ -237,7 +240,6 @@ export default {
             data = data.replace(/\W/g,"");
             return data;
         },
-
         initialiseSelects: function(){
             let vm = this;
             $(vm.$refs.dcv_vessel_rego_nos).select2({
@@ -343,8 +345,8 @@ export default {
             }
         },
         processError: async function(err){
-
             let errorText = '';
+
             if (err.hasOwnProperty('body')){
                 if (err.body.hasOwnProperty('non_field_errors')) {
                     // When non field errors raised
@@ -369,31 +371,29 @@ export default {
                 await swal("Error", errorText, "error")
             }
         },
-        save: async function(withConfirm=true, url){
-            try{
-                const res = await this.$http.post(url, this.dcv_permit)
+        save: async function(withConfirm = true, url){
+            try {
+                const res = await http.post(url, this.dcv_permit);
                 if (withConfirm) {
                     swal(
                         'Saved',
                         'Your application has been saved',
                         'success'
                     );
-                };
-
+                }
                 return res;
-            } catch(err){
-                this.processError(err)
+            } catch(err) {
+                this.processError(err);
             }
         },
         fetchFilterLists: function(){
             let vm = this;
-
             // Seasons
-            vm.$http.get(api_endpoints.seasons_for_dcv_dict + '?apply_page=False').then((response) => {
-                vm.season_options = response.body
-            },(error) => {
+            http.get(api_endpoints.seasons_for_dcv_dict + '?apply_page=False').then((response) => {
+                vm.season_options = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
         },
     },
     mounted: function () {

@@ -27,7 +27,7 @@
             <template v-if="!proposal.proposed_decline_status">
                 <div class="row"><div :class="title_class_name">{{ decisionTitle }}: </div><div :class="value_class_name">Issue</div></div>
                 <div class="row"><div :class="title_class_name">{{ ccEmailTitle }}: </div><div :class="value_class_name">{{ displayCCEmail }}</div></div>
-                <div class="row"><div :class="title_class_name">Proposed details: </div><div :class="value_class_name">{{ proposal.proposed_issuance_approval.details }}</div></div>
+                <div class="row" v-if="proposal.proposed_issuance_approval"><div :class="title_class_name">Proposed details: </div><div :class="value_class_name">{{ proposal.proposed_issuance_approval.details }}</div></div>
                 <template v-if="proposal.site_licensee_moorings.length > 0">
                     <div class="currently_listed_moorings"><strong>Requested moorings</strong></div>
                     <template v-for="item in proposal.site_licensee_moorings">
@@ -81,7 +81,7 @@ from '@/utils/hooks'
 import FormSection from "@/components/forms/section_toggle.vue"
 import { v4 as uuidv4 } from 'uuid';
 import { constants } from '@/utils/hooks'
-
+import http from "@/utils/fetch";
 export default {
     name: 'InternalProposalApproval',
     props: {
@@ -209,16 +209,17 @@ export default {
             return text
         },
         retrieveMooringDetails: async function(){
+            let mooring_id = null;
 
-            let mooring_id = null
             if (this.proposal.proposed_issuance_approval && this.proposal.proposed_issuance_approval.mooring_id){
-                mooring_id = this.proposal.proposed_issuance_approval.mooring_id
+                mooring_id = this.proposal.proposed_issuance_approval.mooring_id;
             } else if (this.proposal.allocated_mooring){
-                mooring_id = this.proposal.allocated_mooring
+                mooring_id = this.proposal.allocated_mooring;
             }
+
             if (mooring_id){
-                const res = await this.$http.get(`${api_endpoints.mooring}${mooring_id}`);
-                this.mooring = res.body
+                const res = await http.get(`${api_endpoints.mooring}${mooring_id}`);
+                this.mooring = res.body;
             }
         },
         updateComponentSiteSelectionKey: function(){

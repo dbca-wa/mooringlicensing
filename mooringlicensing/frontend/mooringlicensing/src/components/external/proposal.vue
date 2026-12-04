@@ -162,7 +162,7 @@ import AnnualAdmissionApplication from '../form_aaa.vue';
 import AuthorisedUserApplication from '../form_aua.vue';
 import MooringLicenceApplication from '../form_mla.vue';
 import FormSection from '@/components/forms/section_toggle.vue'
-import http from '@/utils/vue-resource-shim'
+import http from "@/utils/fetch";
 import {
   api_endpoints,
   helpers
@@ -430,35 +430,39 @@ export default {
       let formData = new FormData(vm.form);
       return formData;
     },
-    save: async function(withConfirm=true, url=this.proposal_form_url) {
+    save: async function(withConfirm = true, url = this.proposal_form_url) {
         let vm = this;
         let payload = this.buildPayload();
-        vm.savingProposal=true;
+        vm.savingProposal = true;
 
         try {
-          const res = await vm.$http.post(url, payload); 
-          if (res.ok) {
-              if (withConfirm) {
-                  swal(
-                      'Saved',
-                      'Your application has been saved',
-                      'success'
-                  );
-              };
-              if (res.body.auto_approve !== undefined) {
-                  vm.proposal.auto_approve = res.body.auto_approve;
-              }
-              vm.savingProposal=false;
-              this.submitRes = true;
-              return res;
+            const res = await http.post(url, payload);
+            if (res.ok) {
+                if (withConfirm) {
+                    swal(
+                        'Saved',
+                        'Your application has been saved',
+                        'success'
+                    );
+                }
+
+                if (res.body.auto_approve !== undefined) {
+                    vm.proposal.auto_approve = res.body.auto_approve;
+                }
+
+                vm.savingProposal = false;
+                this.submitRes = true;
+
+                return res;
             }
-        } catch(err) {
+        } catch (err) {
             swal({
                 title: "Please fix following errors before saving",
-            html: helpers.formatErrorHtml(err),
-                type:'error'
+                html: helpers.formatErrorHtml(err),
+                type: 'error'
             });
-            vm.savingProposal=false;
+
+            vm.savingProposal = false;
             this.submitRes = false;
         }
     },

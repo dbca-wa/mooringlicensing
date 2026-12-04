@@ -42,17 +42,10 @@ import "@/../node_modules/datatables.net-fixedcolumns-bs5/css/fixedColumns.boots
 import api_endpoints from './api'
 import "font-awesome/css/font-awesome.min.css"
 
-//NOTE/TODO temporary compatibility layer
-import http from '@/utils/vue-resource-shim';
-
 const appElement = document.getElementById('app');
 
 if (appElement) {
   const app = createApp(App);
-
-  app.config.globalProperties.$http = http;
-
   app.use(router);
-
   app.mount('#app');
 }

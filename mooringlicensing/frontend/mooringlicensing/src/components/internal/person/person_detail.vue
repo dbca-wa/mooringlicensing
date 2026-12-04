@@ -102,7 +102,7 @@ import CompliancesTable from "@/components/common/table_compliances.vue"
 import VesselsTable from "@/components/common/table_vessels.vue"
 import { api_endpoints, helpers } from '@/utils/hooks'
 import CommsLogs from '@common-utils/comms_logs.vue'
-
+import http from "@/utils/fetch";
 export default {
     name: 'PersonDetail',
     data() {
@@ -140,9 +140,9 @@ export default {
         }
     },
     created: async function(){
-        const res = await this.$http.get('/api/users/' + this.$route.params.email_user_id)
+        const res = await http.get('/api/users/' + this.$route.params.email_user_id);
         if (res.ok) {
-            this.user = res.body
+            this.user = res.body;
         }
     },
     methods: {

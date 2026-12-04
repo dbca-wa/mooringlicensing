@@ -28,6 +28,7 @@
 <script>
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints }from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
     name: 'TableCompliances',
     props: {
@@ -316,14 +317,15 @@ export default {
         fetchFilterLists: function(){
             let vm = this;
             // Compliance Statuses
-            vm.$http.get(api_endpoints.compliance_statuses_dict).then((response) => {
+            http.get(api_endpoints.compliance_statuses_dict).then((response) => {
                 if (vm.is_internal){
-                    vm.compliance_statuses = response.body.internal_statuses
+                    vm.compliance_statuses = response.body.internal_statuses;
                 } else {
-                    vm.compliance_statuses = response.body.external_statuses
+                    vm.compliance_statuses = response.body.external_statuses;
                 }
-            },(error) => {
-            })
+            }, (error) => {
+
+            });
         },
     },
     created: function(){

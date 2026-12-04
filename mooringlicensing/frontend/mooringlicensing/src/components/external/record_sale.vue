@@ -55,6 +55,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers,api_endpoints} from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Record-Sale',
     emits: [
@@ -121,10 +122,11 @@ export default {
             try {
                 this.saving = true;
                 const url = `${api_endpoints.vesselownership}${this.recordSaleId}/record_sale/`;
-                const res = await this.$http.post(url, {
+                const res = await http.post(url, {
                     "sale_date": this.saleDate,
                     "no_email": this.noEmail,
                 });
+
                 if (res.ok) {
                     await swal(
                         'Saved',
@@ -132,7 +134,7 @@ export default {
                         'success'
                     );
                 }
-                this.close()
+                this.close();
                 this.saving = false;
                 this.$emit('refreshDatatable');
             } catch(error) {
@@ -144,9 +146,9 @@ export default {
         fetchSaleDate: async function(){
             try {
                 const url = `${api_endpoints.vesselownership}${this.recordSaleId}/fetch_sale_date/`;
-                const res = await this.$http.get(url);
-                if (res.ok && res.body.end_date) {
+                const res = await http.get(url);
 
+                if (res.ok && res.body.end_date) {
                     this.saleDate = res.body.end_date;
                 }
             } catch(error) {

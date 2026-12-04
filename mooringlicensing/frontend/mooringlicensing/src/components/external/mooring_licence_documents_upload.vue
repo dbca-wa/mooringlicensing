@@ -93,7 +93,7 @@
 import FormSection from "@/components/forms/section_toggle.vue"
 import FileField from '@/components/forms/filefield_immediate.vue'
 import { api_endpoints, helpers } from '@/utils/hooks'
-
+import http from "@/utils/fetch";
 export default {
     name: 'OtherDocuments',
     props: {
@@ -214,12 +214,12 @@ export default {
             )
         },
         perform_submit: async function(){
-            try{
-                const res = await this.$http.post(this.submit_url)
+            try {
+                const res = await http.post(this.submit_url);
                 return res;
-            } catch(err){
-                helpers.processError(err)
-                this.submitting = false
+            } catch(err) {
+                helpers.processError(err);
+                this.submitting = false;
             }
         }
     },

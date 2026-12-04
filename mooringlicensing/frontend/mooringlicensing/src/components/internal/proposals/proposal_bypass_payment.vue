@@ -14,7 +14,7 @@
                             </br></br>
                             If the amount is recorded as paid it may be factored in future payment deductions. If there is no record of payment associated with <strong>this</strong> application but payment has been made (either externally or via another defunct application), this may be needed.
                             </br></br>
-                            Otherwise, if the checkbox if left unchecked then the amount paid will be recored as 0 and will not affect future payments.
+                            Otherwise, if the checkbox if left unchecked then the amount paid will be recorded as 0 and will not affect future payments.
                             </alert>
                         <div class="col-sm-12">
                             <div class="row mb-3">
@@ -53,6 +53,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers,api_endpoints} from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Bypass-Payment',
     emits: [
@@ -106,27 +107,36 @@ export default {
         sendData:function(){
             let vm = this;
             vm.errors = false;
-            let data = {'bypass_payment_reason':vm.bypass_payment_reason,'record_amount_as_paid':vm.record_amount_as_paid, 'invoice_ref':vm.invoice_ref}
+            let data = {
+                'bypass_payment_reason': vm.bypass_payment_reason,
+                'record_amount_as_paid': vm.record_amount_as_paid,
+                'invoice_ref': vm.invoice_ref
+            };
+
             vm.submitting = true;
 
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal,vm.proposal_id+'/bypass_payment'),JSON.stringify(data),{
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.submitting = false;
-                        vm.close();
-                        swal(
-                             'Bypass Payment',
-                             'Payment of this application will be bypassed. The invoice will be voided and the application forwarded for final approval.',
-                             'success'
-                        );
-                        vm.bypass_payment_reason = "";
-                        vm.record_amount_as_paid = false;
-                        vm.$emit('refreshFromResponse',response);
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.submitting = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.proposal,
+                    vm.proposal_id + '/bypass_payment'
+                ),
+                data
+            ).then((response) => {
+                vm.submitting = false;
+                vm.close();
+                swal(
+                    'Bypass Payment',
+                    'Payment of this application will be bypassed. The invoice will be voided and the application forwarded for final approval.',
+                    'success'
+                );
+                vm.bypass_payment_reason = "";
+                vm.record_amount_as_paid = false;
+                vm.$emit('refreshFromResponse', response);
+            }, (error) => {
+                vm.errors = true;
+                vm.submitting = false;
+                vm.errorString = helpers.apiVueResourceError(error);
+            });
         },
         addFormValidations: function() {
             let vm = this;

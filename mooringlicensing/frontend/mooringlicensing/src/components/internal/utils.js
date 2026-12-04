@@ -1,4 +1,4 @@
-import http from '@/utils/vue-resource-shim'
+import http from '@/utils/fetch';
 import api from './api'
 import {helpers} from '@/utils/hooks' 
 
