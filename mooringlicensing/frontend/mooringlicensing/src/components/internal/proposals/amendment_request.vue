@@ -56,11 +56,10 @@
 
 <script>
 import $ from 'jquery'
-import http from '@/utils/vue-resource-shim'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import FileField from '@/components/forms/filefield_immediate.vue'
-
+import http from "@/utils/fetch";
 import {helpers} from "@/utils/hooks.js"
 export default {
     name:'amendment-request',
@@ -112,7 +111,6 @@ export default {
         }
     },
     methods:{
-
         ok:function () {
             let vm =this;
             if($(vm.form).valid()){
@@ -141,37 +139,39 @@ export default {
         },
         fetchAmendmentChoices: function(){
             let vm = this;
-            vm.$http.get('/api/amendment_request_reason_choices.json').then((response) => {
+            http.get('/api/amendment_request_reason_choices.json').then((response) => {
                 vm.reason_choices = response.body;
-
-            },(error) => {
+            }, (error) => {
                 console.log(error);
-            } );
+            });
         },
         sendData:function(){
-
             let vm = this;
             vm.errors = false;
             vm.processing = true;
-            vm.$http.post('/api/amendment_request.json', vm.amendment).then(
+
+            http.post('/api/amendment_request.json', vm.amendment).then(
                 response => {
                     swal(
-                         'Sent',
-                         'An email has been sent to the applicant with the request to amend this application',
-                         'success'
+                        'Sent',
+                        'An email has been sent to the applicant with the request to amend this application',
+                        'success'
                     );
                     vm.processing = false;
                     vm.amendingProposal = true;
                     vm.close();
+
                     http.get(`/api/proposal/${vm.proposal.id}/internal_proposal.json`).then(
                         response => {
                             vm.$emit('refreshFromResponse', response);
-                        }, error => {
+                        },
+                        error => {
                             console.log(error);
                         }
                     );
-                    vm.$router.push({ path: '/internal' }); //Navigate to dashboard after creating Amendment request
-                }, error => {
+                    vm.$router.push({ path: '/internal' }); // Navigate to dashboard after creating Amendment request
+                },
+                error => {
                     console.log(error);
                     vm.errors = true;
                     vm.errorString = helpers.apiVueResourceError(error);

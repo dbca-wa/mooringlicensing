@@ -136,7 +136,7 @@ import FormSection from "@/components/forms/section_toggle.vue"
 import PanelArrival from "@/components/common/panel_dcv_admission_arrival.vue"
 import { api_endpoints, helpers } from '@/utils/hooks'
 import { v4 as uuidv4 } from 'uuid';
-
+import http from "@/utils/fetch";
 export default {
     name: 'DcvAdmissionPage',
     props: {
@@ -326,27 +326,29 @@ export default {
         },
         lookupDcvVessel: async function(id) {
             var error = null;
+
             try {
-                const res = await this.$http.get(api_endpoints.lookupDcvVessel(id));
+                const res = await http.get(api_endpoints.lookupDcvVessel(id));
                 const vesselData = res.body;
                 if (vesselData && vesselData.rego_no) {
                     this.dcv_admission.dcv_vessel = Object.assign({}, vesselData);
                 }
             } catch(e) {
                 error = e;
-                if (error && error.status == '400'){
-                    //empty the search
+                if (error && error.status == '400') {
+                    // empty the search
                     var searchValue = "";
                     var err = "The selected vessel is already listed with RIA under another owner";
                     swal({
                         title: 'Selection Error',
                         text: err,
                         type: "error",
-                    })
-                    
+                    });
+
                     var option = new Option(searchValue, searchValue, true, true);
-                    $(this.$refs.dcv_vessel_rego_nos).append(option).trigger('change');
-                    
+                    $(this.$refs.dcv_vessel_rego_nos)
+                        .append(option)
+                        .trigger('change');
                 }
             }
         },
@@ -527,19 +529,19 @@ export default {
                 this.paySubmitting = false
             }
         },
-        save: async function(withConfirm=true, url){
-            try{
-                const res = await this.$http.post(url, this.dcv_admission)
+        save: async function(withConfirm = true, url){
+            try {
+                const res = await http.post(url, this.dcv_admission);
                 if (withConfirm) {
                     swal(
                         'Saved',
                         'Your application has been saved',
                         'success'
                     );
-                };
+                }
                 return res;
-            } catch(err){
-                helpers.processError(err)
+            } catch(err) {
+                helpers.processError(err);
             }
         },
         delete_arrival: function(uuid){
@@ -582,8 +584,8 @@ export default {
         
     },
     created: async function() {
-        const res = await this.$http.get(api_endpoints.fee_configurations)
-        this.fee_configurations = res.body
+        const res = await http.get(api_endpoints.fee_configurations);
+        this.fee_configurations = res.body;
     },
 }
 </script>

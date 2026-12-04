@@ -40,7 +40,7 @@
 import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
-
+import http from "@/utils/fetch";
 import {helpers} from "@/utils/hooks.js"
 export default {
     name:'compliance-amendment-request',
@@ -102,38 +102,38 @@ export default {
         },
         fetchAmendmentChoices: function(){
             let vm = this;
-            vm.$http.get('/api/compliance_amendment_reason_choices.json').then((response) => {
+            http.get('/api/compliance_amendment_reason_choices.json').then((response) => {
                 vm.reason_choices = response.body;
-                
-            },(error) => {
+            }, (error) => {
                 console.log(error);
-            } );
+            });
         },
         sendData:function(){
             let vm = this;
             vm.errors = false;
-            let amendment = JSON.parse(JSON.stringify(vm.amendment));         
-            vm.processing = true;   
-            vm.$http.post('/api/compliance_amendment_request.json',JSON.stringify(amendment),{
-                emulateJSON:true,
-            }).then((response)=>{
+            let amendment = JSON.parse(JSON.stringify(vm.amendment));
+            vm.processing = true;
+
+            http.post(
+                '/api/compliance_amendment_request.json',
+                amendment
+            ).then((response) => {
                 swal(
-                        'Sent',
-                        'An email has been sent to applicant with the request to amend this compliance',
-                        'success'
+                    'Sent',
+                    'An email has been sent to applicant with the request to amend this compliance',
+                    'success'
                 );
                 vm.amendingcompliance = true;
-                vm.processing = false;  
+                vm.processing = false;
                 vm.close();
                 vm.$router.push({ path: '/internal' });
-                
-            },(error)=>{
+            }, (error) => {
                 console.log(error);
                 vm.errors = true;
-                vm.processing = false;  
+                vm.processing = false;
                 vm.errorString = helpers.apiVueResourceError(error);
-                vm.amendingcompliance = true;                        
-            });                
+                vm.amendingcompliance = true;
+            });
         },
         addFormValidations: function() {
             let vm = this;

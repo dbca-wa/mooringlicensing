@@ -148,7 +148,7 @@
 </template>
 <script>
 import $ from 'jquery'
-import http from '@/utils/vue-resource-shim'
+import http from "@/utils/fetch";
 import datatable from '@vue-utils/datatable.vue'
 import CommsLogs from '@common-utils/comms_logs.vue'
 import ComplianceAmendmentRequest from './compliance_amendment_request.vue'
@@ -227,18 +227,24 @@ export default {
         return data ? moment(data).format('DD/MM/YYYY'): '';    
     },
     delete_document: function(doc){
-        let vm= this;
-        let data = {'document': doc}
-        if(doc)
-        {
-          vm.$http.post(helpers.add_endpoint_json(api_endpoints.compliances,vm.compliance.id+'/delete_document'),JSON.stringify(data),{
-                emulateJSON:true
-                }).then((response)=>{               
-                    vm.compliance = response.body;       
-                },(error)=>{
-                    vm.errors = true;
-                    vm.errorString = helpers.apiVueResourceError(error);
-                });              
+        let vm = this;
+        let data = {
+            'document': doc
+        };
+
+        if (doc) {
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/delete_document'
+                ),
+                data
+            ).then((response) => {
+                vm.compliance = response.body;
+            }, (error) => {
+                vm.errors = true;
+                vm.errorString = helpers.apiVueResourceError(error);
+            });
         }
     },
     uploadFile(event,file_obj){
@@ -276,37 +282,47 @@ export default {
             }                
     },
     sendData:function(){
-            let vm = this;
-            vm.errors = false;
-            let data = new FormData(vm.form);
-            vm.addingComms = true;            
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.compliances,vm.compliance.id+'/submit'),data,{
-                emulateJSON:true
-                }).then((response)=>{
-                    vm.addingCompliance = false;                
-                    vm.compliance = response.body;
-                    swal(
-                        'Submitted',
-                        'Compliance has been submitted on the holder\'s behalf',
-                        'success'
-                    );
-                    vm.$router.push({ path: '/internal/compliances' });
-                        
-                },(error)=>{
-                    vm.errors = true;
-                    vm.addingCompliance = false;
-                    vm.errorString = helpers.apiVueResourceError(error);
-                });     
-    },
+        let vm = this;
+        vm.errors = false;
+        let data = new FormData(vm.form);
+        vm.addingComms = true;
 
+        http.post(
+            helpers.add_endpoint_json(
+                api_endpoints.compliances,
+                vm.compliance.id + '/submit'
+            ),
+            data
+        ).then((response) => {
+            vm.addingCompliance = false;
+            vm.compliance = response.body;
+
+            swal(
+                'Submitted',
+                'Compliance has been submitted on the holder\'s behalf',
+                'success'
+            );
+
+            vm.$router.push({ path: '/internal/compliances' });
+        }, (error) => {
+            vm.errors = true;
+            vm.addingCompliance = false;
+            vm.errorString = helpers.apiVueResourceError(error);
+        });
+    },
     commaToNewline(s){
         return s.replace(/[,;]/g, '\n');
     },
-  
     assignMyself: function(){
         let vm = this;
-        vm.$http.get(helpers.add_endpoint_json(api_endpoints.compliances,(vm.compliance.id+'/assign_request_user')))
-        .then((response) => {            
+
+        http.get(
+            helpers.add_endpoint_json(
+                api_endpoints.compliances,
+                vm.compliance.id + '/assign_request_user'
+            )
+        )
+        .then((response) => {
             vm.compliance = response.body;
         }, (error) => {
             console.log(error);
@@ -314,21 +330,32 @@ export default {
     },
     assignTo: function(){
         let vm = this;
-        if ( vm.compliance.assigned_to !== null && vm.compliance.assigned_to !== undefined){
-            let data = {'user_id': vm.compliance.assigned_to};
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.compliances,(vm.compliance.id+'/assign_to')),JSON.stringify(data),{
-                emulateJSON:true
-            }).then((response) => {                
+
+        if (vm.compliance.assigned_to !== null && vm.compliance.assigned_to !== undefined) {
+            let data = {
+                'user_id': vm.compliance.assigned_to
+            };
+
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/assign_to'
+                ),
+                data
+            )
+            .then((response) => {
                 vm.compliance = response.body;
             }, (error) => {
                 console.log(error);
             });
-            
-        }
-        else if (vm.compliance.assigned_to !== undefined) {
-            vm.$http.get(helpers.add_endpoint_json(api_endpoints.compliances,(vm.compliance.id+'/unassign')))
+        } else if (vm.compliance.assigned_to !== undefined) {
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/unassign'
+                )
+            )
             .then((response) => {
-
                 vm.compliance = response.body;
             }, (error) => {
                 console.log(error);
@@ -344,15 +371,21 @@ export default {
             showCancelButton: true,
             confirmButtonText: 'Accept'
         }).then(() => {
-            vm.$http.get(helpers.add_endpoint_json(api_endpoints.compliances,(vm.compliance.id+'/accept')))
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/accept'
+                )
+            )
             .then((response) => {
-
                 vm.compliance = response.body;
-                vm.$router.push({ name: 'internal-compliances-dash'}); //Navigate to dashboard
+                vm.$router.push({
+                    name: 'internal-compliances-dash'
+                }); // Navigate to dashboard
             }, (error) => {
                 console.log(error);
             });
-        },(error) => {
+        }, (error) => {
 
         });
 
@@ -363,6 +396,7 @@ export default {
     },
     discardCompliance: function() {
         let vm = this;
+
         swal({
             title: "Discard Compliance with",
             text: "Are you sure you want to discard this compliance?",
@@ -370,20 +404,24 @@ export default {
             showCancelButton: true,
             confirmButtonText: 'Discard'
         }).then(() => {
-            vm.$http.get(helpers.add_endpoint_json(api_endpoints.compliances,(vm.compliance.id+'/discard')))
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/discard'
+                )
+            )
             .then((response) => {
-
                 vm.compliance = response.body;
-                vm.$router.push({ name: 'internal-compliances-dash'}); //Navigate to dashboard
+                vm.$router.push({
+                    name: 'internal-compliances-dash'
+                }); // Navigate to dashboard
             }, (error) => {
                 console.log(error);
             });
-        },(error) => {
+        }, (error) => {
 
         });
-
     },
-
     fetchProfile: function(){
         let vm = this;
         http.get(api_endpoints.profile).then((response) => {

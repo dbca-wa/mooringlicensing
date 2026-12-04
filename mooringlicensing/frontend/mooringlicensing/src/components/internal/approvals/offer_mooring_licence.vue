@@ -92,7 +92,7 @@ import modal from '@vue-utils/bootstrap-modal.vue'
 import FileField from '@/components/forms/filefield_immediate.vue'
 import alert from '@vue-utils/alert.vue'
 import { helpers, api_endpoints } from "@/utils/hooks.js"
-
+import http from "@/utils/fetch";
 export default {
     name:'OfferMooringLicence',
     emits: [
@@ -178,9 +178,9 @@ export default {
             $('.has-error').removeClass('has-error');
         },
         fetchMooringBays: async function() {
-            const res = await this.$http.get(api_endpoints.mooring_bays);
+            const res = await http.get(api_endpoints.mooring_bays);
             for (let bay of res.body.results) {
-                this.mooringBays.push(bay)
+                this.mooringBays.push(bay);
             }
         },
         sendData: async function(){
@@ -190,11 +190,15 @@ export default {
                 "selected_mooring_bay_id": this.selectedMooringBayId,
                 "selected_mooring_id": this.selectedMooringId,
                 "no_emails": this.noEmails,
-            }
+            };
             this.errors = false;
             this.savingOffer = true;
+
             try {
-                const res = await this.$http.post(this.waitingListOfferSubmitUrl, payload);
+                const res = await http.post(
+                    this.waitingListOfferSubmitUrl,
+                    payload
+                );
                 await this.$emit('refreshFromResponse', res.body.proposal_created);
             } catch(error) {
                 console.error(error);
@@ -204,9 +208,9 @@ export default {
             }
             this.close();
         },
-       eventListeners:function () {
+        eventListeners:function () {
             let vm = this;
-       },
+        },
         initialiseMooringLookup: function(){
             let vm = this;
             $(vm.$refs.mooring_lookup).select2({

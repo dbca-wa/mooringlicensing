@@ -70,6 +70,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers,api_endpoints} from "@/utils/hooks.js"
+import http from "@/utils/fetch";
 export default {
     name:'Suspend-Approval',
     emits: [
@@ -129,11 +130,12 @@ export default {
         },
         fetchContact: function(id){
             let vm = this;
-            vm.$http.get(api_endpoints.contact(id)).then((response) => {
-                vm.contact = response.body; vm.isModalOpen = true;
-            },(error) => {
+            http.get(api_endpoints.contact(id)).then((response) => {
+                vm.contact = response.body;
+                vm.isModalOpen = true;
+            }, (error) => {
                 console.log(error);
-            } );
+            });
         },
         sendData:function(){
             let vm = this;
@@ -141,23 +143,27 @@ export default {
             let approval = JSON.parse(JSON.stringify(vm.approval));
             vm.issuingApproval = true;
 
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.approvals,vm.approval_id+'/approval_suspension'),JSON.stringify(approval),{
-                        emulateJSON:true,
-                    }).then((response)=>{
-                        vm.issuingApproval = false;
-                        vm.approval={};
-                        vm.close();
-                        swal(
-                             'Suspend',
-                             'An email has been sent to the proponent about suspension of this approval',
-                             'success'
-                        );
-                        vm.$emit('refreshFromResponse',response);
-                    },(error)=>{
-                        vm.errors = true;
-                        vm.issuingApproval = false;
-                        vm.errorString = helpers.apiVueResourceError(error);
-                    });
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.approvals,
+                    vm.approval_id + '/approval_suspension'
+                ),
+                approval
+            ).then((response) => {
+                vm.issuingApproval = false;
+                vm.approval = {};
+                vm.close();
+                swal(
+                    'Suspend',
+                    'An email has been sent to the proponent about suspension of this approval',
+                    'success'
+                );
+                vm.$emit('refreshFromResponse', response);
+            }, (error) => {
+                vm.errors = true;
+                vm.issuingApproval = false;
+                vm.errorString = helpers.apiVueResourceError(error);
+            });
         },
         addFormValidations: function() {
             let vm = this;
