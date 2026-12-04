@@ -170,7 +170,7 @@
 </div>
 </template>
 <script>
-import http from '@/utils/vue-resource-shim'
+import http from '@/utils/fetch';
 import datatable from '@vue-utils/datatable.vue'
 import CommsLogs from '@common-utils/comms_logs.vue'
 import Applicant from '@/components/common/applicant.vue'
