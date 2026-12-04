@@ -277,14 +277,13 @@
 </template>
 
 <script>
-import http from '@/utils/vue-resource-shim'
 import $ from 'jquery'
 import { api_endpoints, helpers } from '@/utils/hooks'
 import FormSection from '@/components/forms/section_toggle.vue'
 import FileField from '@/components/forms/filefield_immediate.vue'
 import alert from '@vue-utils/alert.vue'
 import datatable from '@/utils/vue/datatable.vue'
-
+import http from "@/utils/fetch";
 export default {
     name: 'Profile',
     emits: [
@@ -379,13 +378,11 @@ export default {
     },
     methods: {
         changeApplicant: async function() {
-            
-            if (this.applicant_system_id != null &&
-                this.applicant_system_id != this.original_applicant_system_id) {
-
-
+            if (
+                this.applicant_system_id != null &&
+                this.applicant_system_id != this.original_applicant_system_id
+            ) {
                 this.changingApplicant = true;
-
                 try {
                     await swal({
                         title: "Change Applicant",
@@ -393,30 +390,31 @@ export default {
                         type: "question",
                         showCancelButton: true,
                         confirmButtonText: "Change Applicant"
-                    })
+                    });
                 } catch (cancel) {
                     this.changingApplicant = false;
                     return;
                 }
 
                 let url = `/api/proposal/${this.proposal.id}/change_applicant/`;
-                const payload = {"applicant_system_id":this.applicant_system_id};
-
-                this.$http.post(
-                    url, 
-                    payload,
-                ).then((res)=>{
+                const payload = {
+                    "applicant_system_id": this.applicant_system_id
+                };
+                http.post(
+                    url,
+                    payload
+                ).then((res) => {
                     this.changingApplicant = false;
                     this.$router.go();
-                },(err)=>{
+                }, (err) => {
                     swal({
                         title: "Please fix following errors before saving",
                         text: err.bodyText,
-                        type:'error'
+                        type: 'error'
                     });
                     this.changingApplicant = false;
                 });
-            }          
+            }
         },
         initialisePersonLookup: function() {
             let vm = this;

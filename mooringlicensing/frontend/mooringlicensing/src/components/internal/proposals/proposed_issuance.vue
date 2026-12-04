@@ -151,7 +151,7 @@ import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import datatable from '@vue-utils/datatable.vue'
 import { helpers, api_endpoints, constants } from "@/utils/hooks.js"
-
+import http from "@/utils/fetch";
 export default {
     name: 'Proposed-Approval',
     emits: [
@@ -655,14 +655,14 @@ export default {
 
         fetchContact: function (id) {
             let vm = this;
-            vm.$http.get(api_endpoints.contact(id)).then((response) => {
-                vm.contact = response.body; vm.isModalOpen = true;
+            http.get(api_endpoints.contact(id)).then((response) => {
+                vm.contact = response.body;
+                vm.isModalOpen = true;
             }, (error) => {
                 console.log(error);
             });
         },
         sendData: function () {
-
             let vm = this;
             vm.errors = false;
             this.$nextTick(() => {
@@ -670,55 +670,75 @@ export default {
                 if (!this.approval.mooring_on_approval) {
                     this.approval.mooring_on_approval = [];
                 }
+
                 if (!this.approval.requested_mooring_on_approval) {
                     this.approval.requested_mooring_on_approval = [];
                 }
+
                 // ensure vessel_ownership is not null
                 if (!this.approval.vessel_ownership) {
                     this.approval.vessel_ownership = [];
                 }
+
                 if (this.authorisedUserApplication && this.authorisedUserMoorings) {
                     for (let moa of this.authorisedUserMoorings) {
-                        this.approval.mooring_on_approval.push({ "id": moa.id, "checked": moa.checked });
+                        this.approval.mooring_on_approval.push({
+                            "id": moa.id,
+                            "checked": moa.checked
+                        });
                     }
                 }
+
                 if (this.authorisedUserApplication && this.requestedMoorings && this.siteLicensee) {
                     for (let moa of this.requestedMoorings) {
-                        this.approval.requested_mooring_on_approval.push({ "id": moa.mooring_id, "checked": moa.checked });
+                        this.approval.requested_mooring_on_approval.push({
+                            "id": moa.mooring_id,
+                            "checked": moa.checked
+                        });
                     }
                 }
+
                 if (this.mooringLicenceApplication && this.mooringLicenceVessels) {
                     for (let vo of this.mooringLicenceVessels) {
-                        this.approval.vessel_ownership.push({ "id": vo.id, "checked": vo.checked });
+                        this.approval.vessel_ownership.push({
+                            "id": vo.id,
+                            "checked": vo.checked
+                        });
                     }
                 }
-                let approval = JSON.parse(JSON.stringify(vm.approval));
 
+                let approval = JSON.parse(JSON.stringify(vm.approval));
                 vm.issuingApproval = true;
+
                 if (vm.state == 'proposed_approval') {
-                    vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, vm.proposal_id + '/proposed_approval'), JSON.stringify(approval), {
-                        emulateJSON: true,
-                    }).then((response) => {
+                    http.post(
+                        helpers.add_endpoint_json(
+                            api_endpoints.proposal,
+                            vm.proposal_id + '/proposed_approval'
+                        ),
+                        approval
+                    ).then((response) => {
                         vm.issuingApproval = false;
                         vm.close();
                         vm.$emit('refreshFromResponse', response);
-                        vm.$router.push({ path: '/internal' }); //Navigate to dashboard page after Propose issue.
-
+                        vm.$router.push({ path: '/internal' }); // Navigate to dashboard page after Propose issue.
                     }, (error) => {
                         vm.errors = true;
                         vm.issuingApproval = false;
                         vm.errorString = helpers.apiVueResourceError(error);
                     });
-                }
-                else if (vm.state == 'final_approval') {
-
-                    vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, vm.proposal_id + '/final_approval'), JSON.stringify(approval), {
-                        emulateJSON: true,
-                    }).then((response) => {
+                } else if (vm.state == 'final_approval') {
+                    http.post(
+                        helpers.add_endpoint_json(
+                            api_endpoints.proposal,
+                            vm.proposal_id + '/final_approval'
+                        ),
+                        approval
+                    ).then((response) => {
                         vm.issuingApproval = false;
                         vm.close();
                         vm.$emit('refreshFromResponse', response);
-                        vm.$router.push({ path: '/internal' }); //Navigate to dashboard page after final approval.
+                        vm.$router.push({ path: '/internal' }); // Navigate to dashboard page after final approval.
                     }, (error) => {
                         vm.errors = true;
                         vm.issuingApproval = false;
@@ -726,7 +746,6 @@ export default {
                     });
                 }
             });
-
         },
         addFormValidations: function () {
             let vm = this;
