@@ -76,6 +76,7 @@
 <script>
 import $ from 'jquery'
 import FormSection from '@/components/forms/section_toggle.vue'
+import http from "@/utils/fetch";
 
 export default {
     name:'BookingsPermits',
@@ -99,39 +100,50 @@ export default {
     },
     methods:{
         lookupEntities: async function() {
+
             this.$nextTick(async () => {
 
                 this.dataLoading = true;
                 let payload = {
                     "selected_date": this.selectedDate,
-                }
+                };
+
                 // Approvals
                 if (this.entity.type === "vessel") {
-                    const res = await this.$http.post(`/api/vessel/${this.entity.id}/find_related_approvals.json`, payload);
+                    const res = await http.post(
+                        `/api/vessel/${this.entity.id}/find_related_approvals.json`,
+                        payload
+                    );
                     this.approvals = [];
                     for (let approval of res.body) {
                         this.approvals.push(approval);
                     }
                 } else if (this.entity.type === "mooring") {
-                    const res = await this.$http.post(`/api/mooring/${this.entity.id}/find_related_approvals.json`, payload);
+                    const res = await http.post(
+                        `/api/mooring/${this.entity.id}/find_related_approvals.json`,
+                        payload
+                    );
                     this.approvals = [];
                     for (let approval of res.body) {
                         this.approvals.push(approval);
                     }
                 }
+
                 // Bookings
                 if (this.entity.type === "vessel") {
-
-                    const res = await this.$http.post(`/api/vessel/${this.entity.id}/find_related_bookings.json`, payload);
+                    const res = await http.post(
+                        `/api/vessel/${this.entity.id}/find_related_bookings.json`,
+                        payload
+                    );
                     this.bookings = [];
-
-
                     for (let booking of res.body) {
                         this.bookings.push(booking);
                     }
                 } else if (this.entity.type === "mooring") {
-
-                    const res = await this.$http.post(`/api/mooring/${this.entity.id}/find_related_bookings.json`, payload);
+                    const res = await http.post(
+                        `/api/mooring/${this.entity.id}/find_related_bookings.json`,
+                        payload
+                    );
                     this.bookings = [];
                     for (let booking of res.body) {
                         this.bookings.push(booking);
@@ -141,33 +153,42 @@ export default {
             });
         },
         removeAUPFromMooring: async function(mooring_id, approval_id) {
-            let vm=this;
+            let vm = this;
+
             swal({
                 title: "Remove Authorised User Permit",
                 text: "Are you sure you want to Remove the Authorised User Permit?",
                 type: "warning",
                 showCancelButton: true,
                 confirmButtonText: 'Remove',
-                confirmButtonColor:'#dc3545',
+                confirmButtonColor: '#dc3545',
                 allowOutsideClick: false,
                 preConfirm: function () {
                     return new Promise(async function () {
                         try {
                             let payload = {
                                 "approval_id": approval_id,
-                            }
-                            const resp = await vm.$http.post(`/api/mooring/${mooring_id}/removeAUPFromMooring/`, payload);
-                            if (resp.status === 200) { 
+                            };
+                            const resp = await http.post(
+                                `/api/mooring/${mooring_id}/removeAUPFromMooring/`,
+                                payload
+                            );
+                            if (resp.status === 200) {
                                 vm.approvals = vm.approvals.filter(item => item.id !== approval_id);
-                                swal("Removed!", "The User Permit has been removed successfully.", "success")
+
+                                swal(
+                                    "Removed!",
+                                    "The User Permit has been removed successfully.",
+                                    "success"
+                                );
                             }
                         } catch (error) {
                             console.error(error);
-                            swal("Error!", error.bodyText, "error")
+                            swal("Error!", error.bodyText, "error");
                         }
-                    })
+                    });
                 }
-            })
+            });
         },
     },
     computed: {

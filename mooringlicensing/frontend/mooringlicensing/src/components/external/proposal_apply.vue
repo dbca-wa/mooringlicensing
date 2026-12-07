@@ -243,6 +243,7 @@ import {
 }
     from '@/utils/hooks'
 import utils from './utils'
+import http from "@/utils/fetch";
 export default {
     props: {
         is_internal: {
@@ -539,77 +540,83 @@ export default {
             });
         },
         createProposal: async function () {
-            let vm = this
+            let vm = this;
             this.$nextTick(async () => {
                 let res = null;
+
                 try {
                     this.creatingProposal = true;
-
                     if (this.is_internal) {
-
                         const payload = {
                             "applicant_system_id": this.applicant_system_id,
                             "no_emails": this.noEmails,
                         };
+                        const url = helpers.add_endpoint_json(
+                            api_endpoints.proposal,
+                            this.selectedCurrentProposal + '/renew_amend_approval_wrapper'
+                        );
 
-                        const url = helpers.add_endpoint_json(api_endpoints.proposal, (
-                            this.selectedCurrentProposal + '/renew_amend_approval_wrapper')
-                        )
                         if (this.selectedApplication && ['wla', 'wla_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.internalwaitinglistapplication,payload);
+                                res = await http.post(api_endpoints.internalwaitinglistapplication, payload);
                             }
                         } else if (this.selectedApplication && ['aaa', 'aap', 'aaa_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.internalannualadmissionapplication,payload);
+                                res = await http.post(api_endpoints.internalannualadmissionapplication, payload);
                             }
                         } else if (this.selectedApplication && ['aua', 'aup', 'aua_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.internalauthoriseduserapplication,payload);
+                                res = await http.post(api_endpoints.internalauthoriseduserapplication, payload);
                             }
                         } else if (this.selectedApplication && ['ml', 'ml_multiple'].includes(this.selectedApplication.code)) {
-                            res = await this.$http.post(url, {'add_vessel': vm.add_vessel});
-                        } 
+                            res = await http.post(url, { 'add_vessel': vm.add_vessel });
+                        }
+
                         const proposal = res.body;
+
                         this.$router.push({
                             name: "internal-proposal",
                             params: { proposal_id: proposal.id }
                         });
                     } else {
-                        const url = helpers.add_endpoint_json(api_endpoints.proposal, (
-                            this.selectedCurrentProposal + '/renew_amend_approval_wrapper')
-                        )
+                        const url = helpers.add_endpoint_json(
+                            api_endpoints.proposal,
+                            this.selectedCurrentProposal + '/renew_amend_approval_wrapper'
+                        );
+
                         if (this.selectedApplication && ['wla', 'wla_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.waitinglistapplication);
+                                res = await http.post(api_endpoints.waitinglistapplication);
                             }
                         } else if (this.selectedApplication && ['aaa', 'aap', 'aaa_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.annualadmissionapplication);
+                                res = await http.post(api_endpoints.annualadmissionapplication);
                             }
                         } else if (this.selectedApplication && ['aua', 'aup', 'aua_multiple'].includes(this.selectedApplication.code)) {
                             if (this.selectedCurrentProposal) {
-                                res = await this.$http.post(url);
+                                res = await http.post(url);
                             } else {
-                                res = await this.$http.post(api_endpoints.authoriseduserapplication);
+                                res = await http.post(api_endpoints.authoriseduserapplication);
                             }
                         } else if (this.selectedApplication && ['ml', 'ml_multiple'].includes(this.selectedApplication.code)) {
-                            res = await this.$http.post(url, {'add_vessel': vm.add_vessel});
-                        } else if (this.selectedApplication && ['dcvp',].includes(this.selectedApplication.code)) {
-                            this.$router.push('/external/dcv_permit')
-                            return
+                            res = await http.post(url, { 'add_vessel': vm.add_vessel });
+                        } else if (this.selectedApplication && ['dcvp'].includes(this.selectedApplication.code)) {
+                            this.$router.push('/external/dcv_permit');
+                            return;
                         }
+
                         const proposal = res.body;
+
                         this.$router.push({
                             name: "draft_proposal",
                             params: { proposal_id: proposal.id }
@@ -617,7 +624,7 @@ export default {
                     }
                     this.creatingProposal = false;
                 } catch (error) {
-                    console.log(error)
+                    console.log(error);
                     await swal({
                         title: "Renew/Amend Approval",
                         text: error.body,
@@ -637,40 +644,56 @@ export default {
             return [];
         },
         fetchApplicationTypes: async function () {
-            const response = await this.$http.get(api_endpoints.application_types_dict + '?apply_page=True');
+            const response = await http.get(
+                api_endpoints.application_types_dict + '?apply_page=True'
+            );
+
             for (let app_type of response.body) {
-                this.application_types_and_licences.push(app_type)
+                this.application_types_and_licences.push(app_type);
             }
         },
         fetchExistingLicences: async function () {
+
             if (this.is_internal && this.applicant_system_id) {
-                const response = await this.$http.get(api_endpoints.existing_licences + '?applicant_system_id='+this.applicant_system_id);
+                const response = await http.get(
+                    api_endpoints.existing_licences +
+                    '?applicant_system_id=' + this.applicant_system_id
+                );
+
                 for (let l of response.body) {
-                    this.application_types_and_licences.push(l)
+                    this.application_types_and_licences.push(l);
                 }
             } else {
-                const response = await this.$http.get(api_endpoints.existing_licences);
+                const response = await http.get(api_endpoints.existing_licences);
+
                 for (let l of response.body) {
-                    this.application_types_and_licences.push(l)
+                    this.application_types_and_licences.push(l);
                 }
-            }            
+            }
         },
         fetchWlaAllowed: async function () {
+
             if (this.is_internal && this.applicant_system_id) {
-                const response = await this.$http.get(api_endpoints.wla_allowed+ '?applicant_system_id='+this.applicant_system_id);
+                const response = await http.get(
+                    api_endpoints.wla_allowed +
+                    '?applicant_system_id=' + this.applicant_system_id
+                );
                 this.newWlaAllowed = response.body.wla_allowed;
             } else {
-                const response = await this.$http.get(api_endpoints.wla_allowed);
+                const response = await http.get(api_endpoints.wla_allowed);
                 this.newWlaAllowed = response.body.wla_allowed;
             }
         },
         fetchCurrentSeason: async function () {
-            const response = await this.$http.get(api_endpoints.current_season);
+            const response = await http.get(api_endpoints.current_season);
 
             if (response.body.length) {
-                this.season_text = response.body[0].start_date + ' to ' + response.body[0].end_date
+                this.season_text =
+                    response.body[0].start_date +
+                    ' to ' +
+                    response.body[0].end_date;
             }
-        }
+        },
     },
     watch: {
         applicant_system_id: async function () {

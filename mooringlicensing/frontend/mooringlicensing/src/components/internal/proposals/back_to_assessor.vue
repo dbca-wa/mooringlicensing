@@ -30,7 +30,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import {helpers, api_endpoints} from "@/utils/hooks.js"
-
+import http from "@/utils/fetch";
 export default {
     name:'BackToAssessor',
     components:{
@@ -92,26 +92,33 @@ export default {
             vm.close();
         },
         sendData: function(){
-
             let vm = this;
             vm.errors = false;
             vm.processing = true;
-            let data = {'status': 'with_assessor_requirements', 'approver_comment': vm.back_to_assessor.details}
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/switch_status')), JSON.stringify(data),{
-                emulateJSON:true,
-            })
+            let data = {
+                'status': 'with_assessor_requirements',
+                'approver_comment': vm.back_to_assessor.details
+            };
+
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.proposal,
+                    vm.proposal.id + '/switch_status'
+                ),
+                data
+            )
             .then(
                 (res) => {
-                    vm.close()
-                    vm.$router.push({ path: '/internal' }); //Navigate to dashboard after creating Amendment request
+                    vm.close();
+                    vm.$router.push({ path: '/internal' }); // Navigate to dashboard after creating Amendment request
                     vm.processing = false;
-                }, 
+                },
                 (err) => {
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(err),
                         'error'
-                    )
+                    );
                     vm.processing = false;
                 }
             );

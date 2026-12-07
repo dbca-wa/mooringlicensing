@@ -55,6 +55,7 @@
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints, helpers } from '@/utils/hooks'
 import BypassPayment from '@/components/internal/proposals/proposal_bypass_payment.vue'
+import http from "@/utils/fetch";
 export default {
     name: 'TableApplications',
     props: {
@@ -488,22 +489,20 @@ export default {
                 confirmButtonText: 'Reinstate WL Allocation',
                 confirmButtonColor:'#dc3545'
             }).then(() => {
-                vm.$http.put('/api/proposal/' + proposal_id + '/reinstate_wl_allocation/')
-                .then((response) => {
-
-                    swal(
-                        'Reinstated',
-                        'Originated waiting list allocation has been reinstated',
-                        'success'
-                    )
-                    vm.$refs.application_datatable.vmDataTable.draw();
-                }, (error) => {
-                    helpers.processError(error)
-                });
-            },(error) => {
+                http.put('/api/proposal/' + proposal_id + '/reinstate_wl_allocation/')
+                    .then((response) => {
+                        swal(
+                            'Reinstated',
+                            'Originated waiting list allocation has been reinstated',
+                            'success'
+                        );
+                        vm.$refs.application_datatable.vmDataTable.draw();
+                    }, (error) => {
+                        helpers.processError(error);
+                    });
+            }, (error) => {
 
             });
-
         },
         withdrawProposal: function(proposal_id){
             let vm = this;
@@ -515,17 +514,20 @@ export default {
                 confirmButtonText: 'Withdraw Application',
                 confirmButtonColor:'#dc3545'
             }).then(() => {
-                vm.$http.delete(api_endpoints.discard_proposal(proposal_id), {params: {'action': 'withdraw'}})
-                .then((response) => {
+                http.delete(
+                    api_endpoints.discard_proposal(proposal_id),
+                    { params: { action: 'withdraw' } }
+                ).then((response) => {
                     swal(
                         'Withdrawn',
                         'Application has been discarded',
                         'success'
-                    )
+                    );
                     vm.$refs.application_datatable.vmDataTable.draw();
                 }, (error) => {
+
                 });
-            },(error) => {
+            }, (error) => {
 
             });
         },
@@ -547,62 +549,68 @@ export default {
                         showCancelButton: true,
                         confirmButtonText: 'Discard Application',
                         confirmButtonColor:'#dc3545'
-                    }).then(()=>{
-                        vm.$http.delete(api_endpoints.discard_proposal(proposal_id), {params: {'action': 'discard'}})
-                        .then((response) => {
+                    }).then(() => {
+                        http.delete(
+                            api_endpoints.discard_proposal(proposal_id),
+                            { params: { action: 'discard' } }
+                        ).then((response) => {
                             swal(
                                 'Discarded',
                                 'Your application has been discarded',
                                 'success'
-                            )
+                            );
                             vm.$refs.application_datatable.vmDataTable.draw();
                         }, (error) => {
 
                         });
                     }), (error) => {
                         // Cancelled at the 2nd warning
-                    }
+                    };
                 } else {
-                    vm.$http.delete(api_endpoints.discard_proposal(proposal_id), {params: {'action': 'discard'}})
-                    .then((response) => {
+                    http.delete(
+                        api_endpoints.discard_proposal(proposal_id),
+                        { params: { action: 'discard' } }
+                    ).then((response) => {
                         swal(
                             'Discarded',
                             'Your application has been discarded',
                             'success'
-                        )
+                        );
                         vm.$refs.application_datatable.vmDataTable.draw();
                     }, (error) => {
 
                     });
                 }
-            },(error) => {
+            }, (error) => {
                 // Cancelled at the 1st warning
             });
         },
         fetchFilterLists: function(){
             let vm = this;
-
             // Application Types
-            vm.$http.get(api_endpoints.application_types_dict+'?apply_page=False').then((response) => {
-                vm.application_types = response.body
-            },(error) => {
-            })
+            http.get(api_endpoints.application_types_dict + '?apply_page=False').then((response) => {
+                vm.application_types = response.body;
+            }, (error) => {
+
+            });
 
             // Application Categories
-            vm.$http.get(api_endpoints.application_categories_dict+'?apply_page=False').then((response) => {
-                vm.application_categories = response.body
-            },(error) => {
-            })
+            http.get(api_endpoints.application_categories_dict + '?apply_page=False').then((response) => {
+                vm.application_categories = response.body;
+            }, (error) => {
+
+            });
 
             // Application Statuses
-            vm.$http.get(api_endpoints.application_statuses_dict).then((response) => {
+            http.get(api_endpoints.application_statuses_dict).then((response) => {
                 if (vm.is_internal){
-                    vm.application_statuses = response.body.internal_statuses
+                    vm.application_statuses = response.body.internal_statuses;
                 } else {
-                    vm.application_statuses = response.body.external_statuses
+                    vm.application_statuses = response.body.external_statuses;
                 }
-            },(error) => {
-            })
+            }, (error) => {
+
+            });
         },
         addEventListeners: function(){
             let vm = this

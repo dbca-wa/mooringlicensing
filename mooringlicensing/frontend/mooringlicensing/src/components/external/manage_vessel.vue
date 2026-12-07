@@ -34,6 +34,7 @@ import {
   api_endpoints
 }
 from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
   name: 'ManageVessel',
   data: function() {
@@ -48,8 +49,8 @@ export default {
   },
   methods: {
     populateProfile: async function() {
-        const response = await this.$http.get(api_endpoints.profile);
-        this.profile = Object.assign({}, response.body);
+      const response = await http.get(api_endpoints.profile);
+      this.profile = Object.assign({}, response.body);
     },
   },
 

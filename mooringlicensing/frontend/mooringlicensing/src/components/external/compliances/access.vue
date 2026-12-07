@@ -119,7 +119,6 @@
 </template>
 <script>
 import $ from 'jquery'
-import http from '@/utils/vue-resource-shim'
 import datatable from '@vue-utils/datatable.vue'
 import CommsLogs from '@common-utils/comms_logs.vue'
 import alert from '@vue-utils/alert.vue'
@@ -129,6 +128,7 @@ import {
   helpers
 }
 from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
   name: 'externalCompliance',
   data() {
@@ -222,92 +222,94 @@ export default {
                 vm.sendData();
             }                
     },
-
     close:function () {
-            let vm = this;           
-            this.compliance = {};
-            this.errors = false;
-            $('.has-error').removeClass('has-error');
-            this.validation_form.resetForm();
-            let file_length = vm.files.length;
-            this.files = [];
-            for (var i = 0; i < file_length;i++){
-                vm.$nextTick(() => {
-                    $('.file-row-'+i).remove();
-                });
-            }
-            this.attachAnother();
-            vm.$router.push({ name: 'external-dashboard'}); //Navigate to dashboard
-        },
-
-    addFormValidations: function() {
-            let vm = this;
-            vm.validation_form = $(vm.form).validate({
-                rules: {
-                    detail: "required"
-                },
-                messages: {              
-                    detail: "field is required",                                         
-                },
-                showErrors: function(errorMap, errorList) {
-                    helpers.showValidationErrors.call(
-                        this,
-                        errorMap,
-                        errorList
-                    );
-                },
+        let vm = this;           
+        this.compliance = {};
+        this.errors = false;
+        $('.has-error').removeClass('has-error');
+        this.validation_form.resetForm();
+        let file_length = vm.files.length;
+        this.files = [];
+        for (var i = 0; i < file_length;i++){
+            vm.$nextTick(() => {
+                $('.file-row-'+i).remove();
             });
-       },
-
-
+        }
+        this.attachAnother();
+        vm.$router.push({ name: 'external-dashboard'}); //Navigate to dashboard
+    },
+    addFormValidations: function() {
+        let vm = this;
+        vm.validation_form = $(vm.form).validate({
+            rules: {
+                detail: "required"
+            },
+            messages: {              
+                detail: "field is required",                                         
+            },
+            showErrors: function(errorMap, errorList) {
+                helpers.showValidationErrors.call(
+                    this,
+                    errorMap,
+                    errorList
+                );
+            },
+        });
+    },
     setAmendmentData: function(amendment_request){
       this.amendment_request = amendment_request;
       
       if (amendment_request.length > 0)
         this.hasAmendmentRequest = true;    
     },
-
     delete_document: function(doc){
-        let vm= this;
-        let data = {'document': doc}
-        if(doc)
-        {
-          vm.$http.post(helpers.add_endpoint_json(api_endpoints.compliances,vm.compliance.id+'/delete_document'),JSON.stringify(data),{
-                emulateJSON:true
-                }).then((response)=>{
-                    vm.refreshFromResponse(response);                   
-                    vm.compliance = response.body;       
-                },(error)=>{
-                    vm.errors = true;
-                    vm.errorString = helpers.apiVueResourceError(error);
-                });              
+        let vm = this;
+        let data = {
+            'document': doc
+        };
+
+        if (doc) {
+            http.post(
+                helpers.add_endpoint_json(
+                    api_endpoints.compliances,
+                    vm.compliance.id + '/delete_document'
+                ),
+                data
+            ).then((response) => {
+                vm.refreshFromResponse(response);
+                vm.compliance = response.body;
+            }, (error) => {
+                vm.errors = true;
+                vm.errorString = helpers.apiVueResourceError(error);
+            });
         }
     },
-
-
     sendData:function(){
-            let vm = this;
-            vm.errors = false;
-            let data = new FormData(vm.form);
-            vm.addingComms = true;            
-            vm.$http.post(helpers.add_endpoint_json(api_endpoints.compliances,vm.compliance.id+'/submit'),data,{
-                emulateJSON:true
-                }).then((response)=>{
-                    vm.addingCompliance = false;
-                    vm.refreshFromResponse(response);                   
-                    vm.compliance = response.body;
-                    vm.$router.push({
-                    name: 'submit_compliance',
-                    params: { compliance: vm.compliance} 
-                });
-                        
-                },(error)=>{
-                    vm.errors = true;
-                    vm.addingCompliance = false;
-                    vm.errorString = helpers.apiVueResourceError(error);
-                });     
-    },
+        let vm = this;
+        vm.errors = false;
+        let data = new FormData(vm.form);
+        vm.addingComms = true;
 
+        http.post(
+            helpers.add_endpoint_json(
+                api_endpoints.compliances,
+                vm.compliance.id + '/submit'
+            ),
+            data
+        ).then((response) => {
+            vm.addingCompliance = false;
+            vm.refreshFromResponse(response);
+            vm.compliance = response.body;
+            vm.$router.push({
+                name: 'submit_compliance',
+                params: { compliance: vm.compliance }
+            });
+        }, (error) => {
+            vm.errors = true;
+            vm.addingCompliance = false;
+            vm.errorString = helpers.apiVueResourceError(error);
+        });
+    },
     refreshFromResponse:function(response){
             let vm = this;
             vm.original_compliance = helpers.copyObject(response.body);

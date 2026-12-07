@@ -26,7 +26,7 @@ import LicencesAndPermitsTable from "@/components/common/table_approvals.vue"
 import CompliancesTable from "@/components/common/table_compliances.vue"
 import AuthorisedUserApplicationsTable from "@/components/common/table_approval_to_be_endorsed.vue"
 import { api_endpoints, helpers } from '@/utils/hooks'
-
+import http from "@/utils/fetch";
 export default {
     name: 'ExternalDashboard',
     data() {
@@ -116,10 +116,10 @@ export default {
 
     },
     created: async function() {
-        const res = await this.$http.get('/api/external_dashboard_sections_list/')
-        let name_ordered = res.body
+        const res = await http.get('/api/external_dashboard_sections_list/');
+        let name_ordered = res.body;
         for (let name of name_ordered){
-            this.components_ordered.push(this.components[name])
+            this.components_ordered.push(this.components[name]);
         }
     },
 }

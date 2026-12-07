@@ -44,6 +44,7 @@
 <script>
 import FormSection from '@/components/forms/section_toggle.vue'
 import FileField from '@/components/forms/filefield_immediate.vue'
+import http from "@/utils/fetch";
 import {
   api_endpoints
 }
@@ -102,7 +103,7 @@ from '@/utils/hooks'
         },
         methods:{
             fetchInsuranceChoices: async function(){
-                const response = await this.$http.get(api_endpoints.insurance_choices_dict);
+                const response = await http.get(api_endpoints.insurance_choices_dict);
                 for (let choice of response.body) {
                     this.insuranceChoices.push(choice);
                 }

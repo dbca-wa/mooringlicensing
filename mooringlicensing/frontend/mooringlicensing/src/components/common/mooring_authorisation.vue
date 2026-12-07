@@ -90,6 +90,7 @@ import {
 }
 from '@/utils/hooks'
 import Draggable from 'vuedraggable';
+import http from "@/utils/fetch";
 
 export default {
     name:'MooringAuthorisation',
@@ -215,71 +216,65 @@ export default {
             }
         },
         internalEndorse: function(id) {
-
             let vm = this;
-
             if (!vm.actioningRequest) {
-                vm.actioningRequest=true;
-
+                vm.actioningRequest = true;
                 let payload = {
                     site_licensee_mooring_request_id: id,
-                }
-
-                return vm.$http.post(
-                    "/api/proposal/"+vm.proposal.id+"/internal_endorse/", 
-                    payload, {}
-                ).then((res)=>{
+                };
+                return http.post(
+                    "/api/proposal/" + vm.proposal.id + "/internal_endorse/",
+                    payload
+                ).then((res) => {
                     swal(
                         'Saved',
                         'Site Licensee Mooring Request Endorsed',
                         'success'
-                    );                   
+                    );
                     vm.$emit("updateProposal", res.body);
                     this.$nextTick(async () => {
                         vm.site_licensee_datatable_key++;
-                        vm.actioningRequest=false;  
-                    })        
-                },(err)=>{
+                        vm.actioningRequest = false;
+                    });
+                }).catch((err) => {
                     swal({
                         title: "Please fix following errors before saving",
                         text: err.bodyText,
-                        type:'error'
+                        type: 'error'
                     });
-                    vm.actioningRequest=false;  
-                })
+                    vm.actioningRequest = false;
+                });
             }
         },
+
         internalDecline: function(id) {
-
             let vm = this;
-
             if (!vm.actioningRequest) {
-                vm.actioningRequest=true;
-
+                vm.actioningRequest = true;
                 let payload = {
                     site_licensee_mooring_request_id: id,
-                }
-
-                return vm.$http.post(
-                    "/api/proposal/"+vm.proposal.id+"/internal_decline/", 
-                    payload, {}
-                ).then((res)=>{
+                };
+                return http.post(
+                    "/api/proposal/" + vm.proposal.id + "/internal_decline/",
+                    payload
+                ).then((res) => {
                     swal(
                         'Saved',
                         'Site Licensee Mooring Request Declined',
                         'success'
-                    );                   
+                    );
                     vm.$emit("updateProposal", res.body);
                     vm.site_licensee_datatable_key++;
-                    vm.actioningRequest=false;          
-                },(err)=>{
+                    vm.actioningRequest = false;
+
+                }).catch((err) => {
                     swal({
                         title: "Please fix following errors before saving",
                         text: err.bodyText,
-                        type:'error'
+                        type: 'error'
                     });
-                    vm.actioningRequest=false;  
-                })
+                    vm.actioningRequest = false;
+                });
             }
         },
         removeSiteLicenseeMooring: function(mooring_id) {
@@ -290,7 +285,8 @@ export default {
             vm.site_licensee_datatable_key++;
         },
         fetchMooringBays: async function(){
-            const response = await this.$http.get(api_endpoints.mooring_bays);
+            const response = await http.get(api_endpoints.mooring_bays);
+
             // reorder array based on proposal.bay_preferences_numbered
             if (this.proposal.bay_preferences_numbered) {
                 let newArray = [];
@@ -298,6 +294,7 @@ export default {
                     const found = response.body.results.find(el => el.id === n);
                     newArray.push(found);
                 }
+
                 // read ordered array into Vue array
                 for (let bay of newArray) {
                     if (bay != undefined) {
@@ -362,13 +359,18 @@ export default {
         readMooringSiteId: async function() {
             let vm = this;
             if (vm.proposal.mooring_id) {
-                const res = await vm.$http.get(`${api_endpoints.mooring}${vm.proposal.mooring_id}/fetch_mooring_name`);
-                var option = new Option(res.body.name, vm.proposal.mooring_id, true, true);
+                const res = await http.get(
+                    `${api_endpoints.mooring}${vm.proposal.mooring_id}/fetch_mooring_name`
+                );
+                var option = new Option(
+                    res.body.name,
+                    vm.proposal.mooring_id,
+                    true,
+                    true
+                );
                 $(vm.$refs.mooring_lookup).append(option).trigger('change');
             }
         },
-
-
     },
     mounted:function () {
         window.removeSiteLicenseeMooring = (mooring_id) => {

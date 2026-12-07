@@ -192,7 +192,6 @@
 
 <script>
 import $ from 'jquery'
-import http from '@/utils/vue-resource-shim'
 import ProposedDecline from '@/components/internal/proposals/proposal_proposed_decline.vue'
 import AmendmentRequest from '@/components/internal/proposals/amendment_request.vue'
 import BackToAssessor from '@/components/internal/proposals/back_to_assessor.vue'
@@ -209,7 +208,7 @@ import AnnualAdmissionApplication from '@/components/form_aaa.vue';
 import AuthorisedUserApplication from '@/components/form_aua.vue';
 import MooringLicenceApplication from '@/components/form_mla.vue';
 import alert from '@vue-utils/alert.vue'
-
+import http from "@/utils/fetch";
 export default {
     name: 'InternalProposal',
     data: function() {
@@ -515,45 +514,45 @@ export default {
         updateSubmitText: function(submitText) {
             this.submitText = submitText;
         },
-        save: async function(withConfirm=true, url=this.proposal_form_url,updateProposalData=true) {
-
+        save: async function(withConfirm = true, url = this.proposal_form_url, updateProposalData = true) {
             let vm = this;
-            vm.savingProposal=true;
-
+            vm.savingProposal = true;
             let payload = this.buildPayload();
-   
-            return vm.$http.post(
-                url, 
-                payload, {}
-            ).then((res)=>{
+
+            return http.post(
+                url,
+                payload
+            ).then((res) => {
                 if (withConfirm) {
                     swal(
                         'Saved',
                         'Your application has been saved',
                         'success'
-                    );                   
+                    );
                 }
-                //we want to update the local client-side proposal data if we remain on the same page, to accomodate details that change on the backend (e.g. vessel details id)
-                //we do not want to update that data if we need to immediately redirect (save_and_pay)
+
+                // we want to update the local client-side proposal data if we remain on the same page,
+                // to accommodate details that change on the backend (e.g. vessel details id)
+                // we do not want to update that data if we need to immediately redirect (save_and_pay)
                 if (updateProposalData) {
                     vm.proposal = res.body;
                 }
+
                 if (res.body.auto_approve !== undefined) {
                     vm.proposal.auto_approve = res.body.auto_approve;
                 }
-                vm.savingProposal=false;
-                this.submitRes = true;               
-            },(err)=>{
+                vm.savingProposal = false;
+                this.submitRes = true;
+            }, (err) => {
                 swal({
                     title: "Please fix following errors before saving",
                     text: err.bodyText,
-                    type:'error'
+                    type: 'error'
                 });
-                vm.savingProposal=false;  
+                vm.savingProposal = false;
                 this.submitRes = false;
-            })
+            });
         },
-
         submit: async function(){
             // remove the confirm prompt when navigating away from window (on button 'Submit' click)
             this.submittingProposal = true;
@@ -674,22 +673,18 @@ export default {
             this.profile = profile
         },
         fetchSiteLicenseeMooring: async function() {
-
             if (this.proposal.mooring_id){
-                const res = await this.$http.get(`${api_endpoints.mooring}${this.proposal.mooring_id}`);
+                const res = await http.get(
+                    `${api_endpoints.mooring}${this.proposal.mooring_id}`
+                );
                 this.siteLicenseeMooring = Object.assign({}, res.body);
             }
         },
         fetchMooringBays: async function() {
-
-            const res = await this.$http.get(api_endpoints.mooring_bays_lookup);
-
+            const res = await http.get(api_endpoints.mooring_bays_lookup);
             for (let bay of res.body) {
-                this.mooringBays.push(bay)
+                this.mooringBays.push(bay);
             }
-        },
-        locationUpdated: function(){
-
         },
         commaToNewline(s){
             return s.replace(/[,;]/g, '\n');
@@ -726,70 +721,69 @@ export default {
             this.$refs.proposed_decline.isModalOpen = true;
         },
         bypassEndorsement: function(){
-
             let vm = this;
 
-            if(vm.proposal.processing_status == 'Awaiting Endorsement' && 
-            [constants.AU_PROPOSAL].includes(vm.proposal.application_type_dict.code)){
-
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/bypass_endorsement')),{
-                    emulateJSON:true,
-                })
+            if (
+                vm.proposal.processing_status == 'Awaiting Endorsement' &&
+                [constants.AU_PROPOSAL].includes(vm.proposal.application_type_dict.code)
+            ) {
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/bypass_endorsement'
+                    )
+                )
                 .then((response) => {
-
-
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
-                    vm.approver_comment='';
+                    vm.approver_comment = '';
                     vm.$nextTick(() => {
                         vm.initialiseAssignedOfficerSelect(true);
                         vm.updateAssignedOfficerSelect();
                     });
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
-
             }
         },
         requestEndorsement: function(){
-
             let vm = this;
 
-            if(vm.proposal.processing_status == 'With Assessor' && 
-            [constants.AU_PROPOSAL].includes(vm.proposal.application_type_dict.code) &&
-            vm.proposal.has_unactioned_endorsements){
-
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/request_endorsement')),{
-                    emulateJSON:true,
-                })
+            if (
+                vm.proposal.processing_status == 'With Assessor' &&
+                [constants.AU_PROPOSAL].includes(vm.proposal.application_type_dict.code) &&
+                vm.proposal.has_unactioned_endorsements
+            ) {
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/request_endorsement'
+                    )
+                )
                 .then((response) => {
-
-
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
-                    vm.approver_comment='';
+                    vm.approver_comment = '';
                     vm.$nextTick(() => {
                         vm.initialiseAssignedOfficerSelect(true);
                         vm.updateAssignedOfficerSelect();
                     });
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
-
             }
         },
         backToAssessorRequirements: function(){
-
             this.$refs.back_to_assessor.isModalOpen = true
         },
         amendmentRequest: function(){
@@ -839,25 +833,28 @@ export default {
         },
         assignRequestUser: function(){
             let vm = this;
-            vm.$http.get(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/assign_request_user')))
+
+            http.get(
+                helpers.add_endpoint_json(
+                    api_endpoints.proposal,
+                    vm.proposal.id + '/assign_request_user'
+                )
+            )
             .then((response) => {
                 vm.proposal = response.body;
                 vm.original_proposal = helpers.copyObject(response.body);
                 vm.updateAssignedOfficerSelect();
             }, (error) => {
-                vm.proposal = helpers.copyObject(vm.original_proposal)
+                vm.proposal = helpers.copyObject(vm.original_proposal);
                 vm.updateAssignedOfficerSelect();
                 swal(
                     'Proposal Error',
                     helpers.apiVueResourceError(error),
                     'error'
-                )
+                );
             });
         },
         refreshFromResponse:function(response){
-
-
-
             let vm = this;
             vm.original_proposal = helpers.copyObject(response.body);
             vm.proposal = helpers.copyObject(response.body);
@@ -874,125 +871,160 @@ export default {
             let vm = this;
             let unassign = true;
             let data = {};
-            if (vm.proposal && vm.proposal.processing_status == 'With Approver'){
-                unassign = vm.proposal.assigned_approver != null && vm.proposal.assigned_approver != 'undefined' ? false: true;
-                data = {'assessor_id': vm.proposal.assigned_approver};
+
+            if (vm.proposal && vm.proposal.processing_status == 'With Approver') {
+                unassign =
+                    vm.proposal.assigned_approver != null &&
+                    vm.proposal.assigned_approver != 'undefined'
+                        ? false
+                        : true;
+                data = {
+                    'assessor_id': vm.proposal.assigned_approver
+                };
+            } else {
+                unassign =
+                    vm.proposal.assigned_officer != null &&
+                    vm.proposal.assigned_officer != 'undefined'
+                        ? false
+                        : true;
+                data = {
+                    'assessor_id': vm.proposal.assigned_officer
+                };
             }
-            else{
-                unassign = vm.proposal.assigned_officer != null && vm.proposal.assigned_officer != 'undefined' ? false: true;
-                data = {'assessor_id': vm.proposal.assigned_officer};
-            }
-            if (!unassign){
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id+'/assign_to')),JSON.stringify(data),{
-                    emulateJSON:true
-                }).then((response) => {
+
+            if (!unassign) {
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/assign_to'
+                    ),
+                    data
+                ).then((response) => {
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
                     vm.updateAssignedOfficerSelect();
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     vm.updateAssignedOfficerSelect();
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
-            }
-            else{
-                vm.$http.get(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id+'/unassign')))
-                .then((response) => {
+            } else {
+                http.get(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/unassign'
+                    )
+                ).then((response) => {
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
                     vm.updateAssignedOfficerSelect();
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     vm.updateAssignedOfficerSelect();
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
             }
         },
         switchStatus: function(status){
-
-
-
-
             let vm = this;
-            if(vm.proposal.processing_status == 'With Assessor' && status == 'with_assessor_requirements'){
-                let data = {'status': status, 'approver_comment': vm.approver_comment}
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/switch_status')), JSON.stringify(data),{
-                    emulateJSON:true,
-                })
-                .then((response) => {
 
-
+            if (
+                vm.proposal.processing_status == 'With Assessor' &&
+                status == 'with_assessor_requirements'
+            ) {
+                let data = {
+                    'status': status,
+                    'approver_comment': vm.approver_comment
+                };
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/switch_status'
+                    ),
+                    data
+                ).then((response) => {
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
-                    vm.approver_comment='';
+                    vm.approver_comment = '';
                     vm.$nextTick(() => {
                         vm.initialiseAssignedOfficerSelect(true);
                         vm.updateAssignedOfficerSelect();
                     });
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
             }
-
-            //if approver is pushing back proposal to Assessor then navigate the approver back to dashboard page
-            else if(vm.proposal.processing_status == 'With Approver' && (status == 'with_assessor_requirements' || status=='with_assessor')) {
-                let data = {'status': status, 'approver_comment': vm.approver_comment}
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/switch_status')),JSON.stringify(data),{
-                    emulateJSON:true,
-                })
-                .then((response) => {
+            // if approver is pushing back proposal to Assessor then navigate the approver back to dashboard page
+            else if (
+                vm.proposal.processing_status == 'With Approver' &&
+                (status == 'with_assessor_requirements' || status == 'with_assessor')
+            ) {
+                let data = {
+                    'status': status,
+                    'approver_comment': vm.approver_comment
+                };
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/switch_status'
+                    ),
+                    data
+                ).then((response) => {
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
-                    vm.approver_comment='';
+                    vm.approver_comment = '';
                     vm.$nextTick(() => {
                         vm.initialiseAssignedOfficerSelect(true);
                         vm.updateAssignedOfficerSelect();
                     });
                     vm.$router.push({ path: '/internal' });
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
             } else {
-                let data = {'status': status, 'approver_comment': vm.approver_comment}
-                vm.$http.post(helpers.add_endpoint_json(api_endpoints.proposal, (vm.proposal.id + '/switch_status')), JSON.stringify(data),{
-                    emulateJSON:true,
-                })
-                .then((response) => {
-
-
-
+                let data = {
+                    'status': status,
+                    'approver_comment': vm.approver_comment
+                };
+                http.post(
+                    helpers.add_endpoint_json(
+                        api_endpoints.proposal,
+                        vm.proposal.id + '/switch_status'
+                    ),
+                    data
+                ).then((response) => {
                     vm.proposal = response.body;
                     vm.original_proposal = helpers.copyObject(response.body);
-                    vm.approver_comment='';
+                    vm.approver_comment = '';
                     vm.$nextTick(() => {
                         vm.initialiseAssignedOfficerSelect(true);
                         vm.updateAssignedOfficerSelect();
                     });
                 }, (error) => {
-                    vm.proposal = helpers.copyObject(vm.original_proposal)
+                    vm.proposal = helpers.copyObject(vm.original_proposal);
                     swal(
                         'Proposal Error',
                         helpers.apiVueResourceError(error),
                         'error'
-                    )
+                    );
                 });
             }
         },

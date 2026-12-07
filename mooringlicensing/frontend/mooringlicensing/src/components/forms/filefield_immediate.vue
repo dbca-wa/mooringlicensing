@@ -34,7 +34,7 @@ import {
   helpers
 }
 from '@/utils/hooks';
-import http from '@/utils/vue-resource-shim';
+import http from '@/utils/fetch';
 export default {
     name: "FileField",
     emits: [

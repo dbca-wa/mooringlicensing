@@ -37,6 +37,7 @@
 <script>
 import datatable from '@/utils/vue/datatable.vue'
 import { api_endpoints, helpers } from '@/utils/hooks'
+import http from "@/utils/fetch";
 export default {
     name: 'NonExportedTableStickers',
     emits: [
@@ -350,29 +351,29 @@ export default {
         },
         fetchFilterLists: function(){
             let vm = this;
-
             let include_codes = vm.approvalTypesToDisplay.join(',');
 
             // Application Types
-            vm.$http.get(api_endpoints.approval_types_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.approval_types = response.body
-            },(error) => {
+            http.get(api_endpoints.approval_types_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.approval_types = response.body;
+            }).catch((error) => {
                 console.log(error);
-            })
+            });
 
             // Years (FeeSeason)
-            vm.$http.get(api_endpoints.fee_seasons_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.fee_seasons = response.body
-            },(error) => {
+            http.get(api_endpoints.fee_seasons_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.fee_seasons = response.body;
+            }).catch((error) => {
                 console.log(error);
-            })
+            });
 
             // Sticker statuses
-            vm.$http.get(api_endpoints.sticker_non_exported_status_dict+'?include_codes=' + include_codes).then((response) => {
-                vm.sticker_statuses = response.body
-            },(error) => {
+            http.get(api_endpoints.sticker_non_exported_status_dict + '?include_codes=' + include_codes).then((response) => {
+                vm.sticker_statuses = response.body;
+            }).catch((error) => {
                 console.log(error);
-            })
+            });
+
         },
         updateActionCell: function(sticker){
             let elem = $('#action_cell_contents_id_' + sticker.id)

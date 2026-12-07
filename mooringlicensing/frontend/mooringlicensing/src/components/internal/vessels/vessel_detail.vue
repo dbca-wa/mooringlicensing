@@ -120,6 +120,7 @@ import FormSection from '@/components/forms/section_toggle.vue'
 import CommsLogs from '@common-utils/comms_logs.vue'
 import BookingsPermits from '@common-utils/bookings_permits.vue'
 import datatable from '@/utils/vue/datatable.vue'
+import http from "@/utils/fetch";
 import {
   api_endpoints,
   helpers
@@ -276,9 +277,10 @@ from '@/utils/hooks'
             });
         },
         created: async function() {
-            const res = await this.$http.get(`/api/vessel/${this.$route.params.vessel_id}/full_details.json`);
+            const res = await http.get(
+                `/api/vessel/${this.$route.params.vessel_id}/full_details.json`
+            );
             this.vessel = Object.assign({}, res.body);
-
         },
     }
 </script>

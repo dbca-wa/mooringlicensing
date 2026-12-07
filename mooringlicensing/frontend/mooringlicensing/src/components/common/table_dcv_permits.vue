@@ -64,7 +64,7 @@ import { api_endpoints, helpers } from '@/utils/hooks'
 import CreateNewStickerModal from "@/components/common/create_new_sticker_modal.vue"
 import RequestNewDCVStickerModal from "@/components/common/request_new_dcv_sticker_modal.vue"
 import RequestDCVStickerAddressModal from "@/components/common/request_dcv_sticker_address_modal.vue"
-
+import http from "@/utils/fetch";
 export default {
     name: 'TableDcvPermits',
     props: {
@@ -396,90 +396,99 @@ export default {
             });
         },
         sendDataForCreateNewSticker: function(params){
-            let vm = this
-            vm.$http.post('/api/internal_dcv_permit/' + params.approval_id + '/create_new_sticker/', params).then(
+            let vm = this;
+            http.post(
+                '/api/internal_dcv_permit/' + params.approval_id + '/create_new_sticker/',
+                params
+            ).then(
                 res => {
                     // Retrieve the element clicked on
-                    let elem_clicked = $("a[data-create-new-sticker='" + params.approval_id + "']")
+                    let elem_clicked = $("a[data-create-new-sticker='" + params.approval_id + "']");
 
                     // Retrieve the row index clicked on
-                    let row_index_clicked = elem_clicked.closest('tr').index()
+                    let row_index_clicked = elem_clicked.closest('tr').index();
 
                     // Retrieve whole data in the row
-                    let row_data = vm.$refs.dcv_permits_datatable.vmDataTable.row(row_index_clicked).data()
+                    let row_data = vm.$refs.dcv_permits_datatable.vmDataTable.row(row_index_clicked).data();
 
                     // Update the row data
-                    row_data.stickers.push({'number': res.body.number})
-                    row_data.display_create_sticker_action = false
-                    row_data.display_request_sticker_action = true
-                    row_data.display_update_sticker_address_action = true
+                    row_data.stickers.push({'number': res.body.number});
+                    row_data.display_create_sticker_action = false;
+                    row_data.display_request_sticker_action = true;
+                    row_data.display_update_sticker_address_action = true;
 
                     // Apply the updated data to the row
-                    vm.$refs.dcv_permits_datatable.vmDataTable.row(row_index_clicked).data(row_data).invalidate()
-                    vm.$refs.create_new_sticker_modal.processing = false
-                    vm.$refs.create_new_sticker_modal.isModalOpen = false
-                    vm.$refs.create_new_sticker_modal.change_sticker_address= false
-                    vm.$refs.create_new_sticker_modal.postal_address_line1 = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_line2 = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_line3 = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_locality = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_state = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_country = ''
-                    vm.$refs.create_new_sticker_modal.postal_address_postcode = ''
+                    vm.$refs.dcv_permits_datatable.vmDataTable.row(row_index_clicked).data(row_data).invalidate();
+                    vm.$refs.create_new_sticker_modal.processing = false;
+                    vm.$refs.create_new_sticker_modal.isModalOpen = false;
+                    vm.$refs.create_new_sticker_modal.change_sticker_address = false;
+                    vm.$refs.create_new_sticker_modal.postal_address_line1 = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_line2 = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_line3 = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_locality = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_state = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_country = '';
+                    vm.$refs.create_new_sticker_modal.postal_address_postcode = '';
                 },
                 err => {
-                    console.log(err)
-                    vm.$refs.create_new_sticker_modal.errors = true
+                    console.log(err);
+                    vm.$refs.create_new_sticker_modal.errors = true;
                     vm.$refs.create_new_sticker_modal.errorString = helpers.apiVueResourceError(err);
-                    vm.$refs.create_new_sticker_modal.processing = false
+                    vm.$refs.create_new_sticker_modal.processing = false;
                 }
-            )
+            );
         },
         sendDataForRequestNewSticker: function(params){
-            let vm = this
-            vm.$http.post('/api/internal_dcv_permit/' + params.dcv_permit_id + '/request_new_stickers/', params).then(
+            let vm = this;
+            http.post(
+                '/api/internal_dcv_permit/' + params.dcv_permit_id + '/request_new_stickers/',
+                params
+            ).then(
                 res => {
-                    vm.$refs.request_new_dcv_sticker_modal.processing = false
-                    vm.$refs.request_new_dcv_sticker_modal.isModalOpen = false
-                    vm.$refs.request_new_dcv_sticker_modal.change_sticker_address= false
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line1 = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line2 = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line3 = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_locality = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_state = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_country = ''
-                    vm.$refs.request_new_dcv_sticker_modal.postal_address_postcode = ''
+                    vm.$refs.request_new_dcv_sticker_modal.processing = false;
+                    vm.$refs.request_new_dcv_sticker_modal.isModalOpen = false;
+                    vm.$refs.request_new_dcv_sticker_modal.change_sticker_address = false;
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line1 = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line2 = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_line3 = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_locality = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_state = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_country = '';
+                    vm.$refs.request_new_dcv_sticker_modal.postal_address_postcode = '';
                 },
                 err => {
-                    console.log(err)
-                    vm.$refs.request_new_dcv_sticker_modal.errors = true
+                    console.log(err);
+                    vm.$refs.request_new_dcv_sticker_modal.errors = true;
                     vm.$refs.request_new_dcv_sticker_modal.errorString = helpers.apiVueResourceError(err);
-                    vm.$refs.request_new_dcv_sticker_modal.processing = false
+                    vm.$refs.request_new_dcv_sticker_modal.processing = false;
                 }
-            )
+            );
         },
         sendDataForStickerAddress: function(params){
-            let vm = this
-            vm.$http.post('/api/internal_dcv_permit/' + params.dcv_permit_id + '/change_sticker_addresses/', params).then(
+            let vm = this;
+            http.post(
+                '/api/internal_dcv_permit/' + params.dcv_permit_id + '/change_sticker_addresses/',
+                params
+            ).then(
                 res => {
-                    vm.$refs.request_dcv_sticker_address_modal.processing = false
-                    vm.$refs.request_dcv_sticker_address_modal.isModalOpen = false
-                    vm.$refs.request_dcv_sticker_address_modal.change_sticker_address= false
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line1 = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line2 = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line3 = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_locality = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_state = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_country = ''
-                    vm.$refs.request_dcv_sticker_address_modal.postal_address_postcode = ''
+                    vm.$refs.request_dcv_sticker_address_modal.processing = false;
+                    vm.$refs.request_dcv_sticker_address_modal.isModalOpen = false;
+                    vm.$refs.request_dcv_sticker_address_modal.change_sticker_address = false;
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line1 = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line2 = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_line3 = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_locality = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_state = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_country = '';
+                    vm.$refs.request_dcv_sticker_address_modal.postal_address_postcode = '';
                 },
                 err => {
-                    console.log(err)
-                    vm.$refs.request_dcv_sticker_address_modal.errors = true
+                    console.log(err);
+                    vm.$refs.request_dcv_sticker_address_modal.errors = true;
                     vm.$refs.request_dcv_sticker_address_modal.errorString = helpers.apiVueResourceError(err);
-                    vm.$refs.request_dcv_sticker_address_modal.processing = false
+                    vm.$refs.request_dcv_sticker_address_modal.processing = false;
                 }
-            )
+            );
         },
         createNewSticker: function(dcv_permit_id){
 
@@ -508,11 +517,11 @@ export default {
         fetchFilterLists: function(){
             let vm = this;
             // FeeSeason list
-            vm.$http.get(api_endpoints.fee_seasons_dict + '?application_type_codes=dcvp').then((response) => {
-                vm.fee_seasons = response.body
-            },(error) => {
+            http.get(api_endpoints.fee_seasons_dict + '?application_type_codes=dcvp').then((response) => {
+                vm.fee_seasons = response.body;
+            }, (error) => {
                 console.log(error);
-            })
+            });
         },
         addEventListeners: function(){
             let vm = this

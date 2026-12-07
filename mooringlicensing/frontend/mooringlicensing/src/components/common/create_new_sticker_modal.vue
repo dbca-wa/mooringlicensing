@@ -71,7 +71,7 @@ import $ from 'jquery'
 import modal from '@vue-utils/bootstrap-modal.vue'
 import alert from '@vue-utils/alert.vue'
 import { api_endpoints } from "@/utils/hooks.js"
-
+import http from "@/utils/fetch";
 export default {
     name:'CreateNewStickerModal',
     emits: [
@@ -173,20 +173,19 @@ export default {
             this.approval_id = null
         },
         fetchData: function(){
-            let vm = this
-
-            vm.$http.get(api_endpoints.fee_item_sticker_replacement).then(
+            let vm = this;
+            http.get(api_endpoints.fee_item_sticker_replacement).then(
                 (response) => {
-                    vm.fee_item = response.body
+                    vm.fee_item = response.body;
                 },
                 (error) => {
-                    console.log(error)
+                    console.log(error);
                 }
-            )
+            );
         },
         fetchCountries: function () {
             let vm = this;
-            vm.$http.get(api_endpoints.countries).then((response) => {
+            http.get(api_endpoints.countries).then((response) => {
                 vm.countries = response.body;
             });
         },

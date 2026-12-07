@@ -94,6 +94,7 @@
 import FormSection from '@/components/forms/section_toggle.vue'
 import CommsLogs from '@common-utils/comms_logs.vue'
 import BookingsPermits from '@common-utils/bookings_permits.vue'
+import http from "@/utils/fetch";
 import {
   api_endpoints,
   helpers
@@ -123,9 +124,10 @@ from '@/utils/hooks'
             },
         },
         created: async function() {
-            const res = await this.$http.get(`/api/mooring/${this.$route.params.mooring_id}.json`);
+            const res = await http.get(
+                `/api/mooring/${this.$route.params.mooring_id}.json`
+            );
             this.mooring = Object.assign({}, res.body);
-
         },
     }
 </script>
