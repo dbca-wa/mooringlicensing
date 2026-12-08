@@ -39,8 +39,12 @@
                         />
                     </div>
                 </div>
-                <div class="col-lg-2 pull-right" v-if="!readonly">
-                    <button @click.prevent="addSiteLicensee()" class="btn btn-primary">Add</button>
+                <div class="row">
+                    <div class="col-lg-2 pull-right">
+                        <div v-if="!readonly">
+                            <button @click.prevent="addSiteLicensee()" class="btn btn-primary">Add</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="row form-group">
                     <div class="col-sm-12">
