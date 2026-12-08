@@ -14,7 +14,7 @@ ROOT_URLCONF = 'mooringlicensing.urls'
 SITE_ID = 1
 DEPT_DOMAINS = env('DEPT_DOMAINS', ['dpaw.wa.gov.au', 'dbca.wa.gov.au'])
 SYSTEM_MAINTENANCE_WARNING = env('SYSTEM_MAINTENANCE_WARNING', 24) # hours
-DISABLE_EMAIL = env('DISABLE_EMAIL', False)
+EMAIL_DELIVERY = env('EMAIL_DELIVERY', 'off')
 SHOW_TESTS_URL = env('SHOW_TESTS_URL', False)
 SHOW_DEBUG_TOOLBAR = env('SHOW_DEBUG_TOOLBAR', False)
 SHOW_API_ROOT = env('SHOW_API_ROOT', False)
@@ -161,7 +161,7 @@ BASE_URL=env('BASE_URL')
 
 CONSOLE_EMAIL_BACKEND = env('CONSOLE_EMAIL_BACKEND', False)
 if CONSOLE_EMAIL_BACKEND:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    EMAIL_BACKEND = "wagov_utils.components.utils.email_backend.EmailBackend"
 
 OSCAR_BASKET_COOKIE_OPEN = 'mooringlicensing_basket'
 LEDGER_SYSTEM_ID = env('PAYMENT_INTERFACE_SYSTEM_PROJECT_CODE', 'PAYMENT_INTERFACE_SYSTEM_PROJECT_CODE not configured')
