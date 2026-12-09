@@ -197,7 +197,7 @@
         },
         computed:{
             showDocumentsTab: function(){
-                if (this.proposal.proposal_type.code !== 'new'){
+                if (this.proposal.proposal_type.code !== 'new' && this.proposal.proposal_type.code !== 'swap_moorings'){
                     return false 
                 } else {
                     return true
