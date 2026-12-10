@@ -39,7 +39,7 @@ whitenoise==6.7.0
 mixer~=7.2.2
 django-dirtyfields==1.9.3
 python-docx~=1.1.2
-docxtpl~=0.10.0
+docform>=1.1.0
 dj-database-url==2.2.0
 phonenumbers~=8.13.42
 git+https://github.com/jazzband/django-smart-selects.git@1.7.1
