@@ -1179,10 +1179,17 @@ def getSystemGroupLogExport(filters, num):
 
     qs = LogEntry.objects.filter(content_type=get_content_type_for_model(SystemGroup)).order_by("-id")
 
-    #TODO data from and to filters
+    if filters:
+        #action_time_from
+        if "action_time_from" in filters and filters["action_time_from"]:
+            qs = qs.filter(action_time__gte=filters["action_time_from"])
+        #action_time_to
+        if "action_time_to" in filters and filters["action_time_to"]:
+            qs = qs.filter(action_time__lte=filters["action_time_to"])
 
-    #TODO user group filter
-    
+        if "system_group" in filters and filters["system_group"] and not filters["system_group"].lower() == 'all':
+            qs = qs.filter(object_id=filters["system_group"])
+
     return qs[:num]
 
 def getInvoiceExport(filters, num):
