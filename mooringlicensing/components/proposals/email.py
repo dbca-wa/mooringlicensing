@@ -16,7 +16,7 @@ from mooringlicensing.components.emails.emails import TemplateEmailBase
 from datetime import datetime
 
 from mooringlicensing.components.main.models import NumberOfDaysType, NumberOfDaysSetting, private_storage, FileExtensionWhitelist
-from mooringlicensing.components.emails.utils import get_user_as_email_user, make_url_for_internal, get_public_url, \
+from mooringlicensing.components.emails.utils import make_url_for_internal, get_public_url, \
     make_http_https
 from mooringlicensing.components.users.utils import _log_user_email
 from mooringlicensing.ledger_api_utils import retrieve_email_userro, get_invoice_payment_status
@@ -29,13 +29,8 @@ SYSTEM_NAME = settings.SYSTEM_NAME_SHORT + ' Automated Message'
 
 
 def log_proposal_email(msg, proposal, sender, attachments=[]):
-    try:
-        sender_user = sender if isinstance(sender, EmailUser) else EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-
-    _log_proposal_email(msg, proposal, sender=sender_user, attachments=attachments)
-    #_log_user_email(msg, proposal.applicant_obj, proposal.applicant_obj, sender=sender_user, attachments=attachments)
+    _log_proposal_email(msg, proposal, sender=sender, attachments=attachments)
+    #_log_user_email(msg, proposal.applicant_obj, proposal.applicant_obj, sender=sender, attachments=attachments)
 
 
 def _log_proposal_email(email_message, proposal, sender=None, file_bytes=None, filename=None, attachments=[]):
@@ -66,14 +61,11 @@ def _log_proposal_email(email_message, proposal, sender=None, file_bytes=None, f
 
     customer = proposal.applicant_obj
 
-    staff = sender.id
-
     kwargs = {
         'subject': subject,
         'text': text,
         'proposal': proposal,
         'customer': customer,
-        'staff': staff,
         'to': to,
         'fromm': fromm,
         'cc': all_ccs
@@ -129,7 +121,7 @@ def send_confirmation_email_upon_submit(request, proposal, payment_made, attachm
     # In other words, self.html_template should be full html-email
     msg = email.send(to_address, context=context, attachments=attachments, cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
 
     return msg
@@ -164,7 +156,7 @@ def send_notification_email_upon_submit_to_assessor(request, proposal, attachmen
     # In other words, self.html_template should be full html-email
     msg = email.send(to_address, context=context, attachments=attachments, cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
 
     return msg
@@ -192,7 +184,7 @@ def send_approver_approve_decline_email_notification(request, proposal):
 
     msg = email.send(proposal.approver_recipients, context=context)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -228,8 +220,7 @@ def send_amendment_email_notification(amendment_request, request, proposal):
     all_ccs = []
     msg = email.send(to, cc=all_ccs, context=context)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
-
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_proposal_email(msg, proposal, sender=sender)
         #_log_user_email(msg, proposal.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -267,11 +258,6 @@ def send_create_mooring_licence_application_email_notification(request, waiting_
         'details': details,
     }
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-
     attachments = []
     if waiting_list_allocation.waiting_list_offer_documents.all():
         for doc in waiting_list_allocation.waiting_list_offer_documents.all():
@@ -285,9 +271,8 @@ def send_create_mooring_licence_application_email_notification(request, waiting_
     if mooring_licence_application.applicant_obj:
         msg = email.send(mooring_licence_application.applicant_obj.email, bcc=bcc_list, attachments=attachments, context=context)
     if msg:
-        sender = settings.DEFAULT_FROM_EMAIL
-        log_mla_created_proposal_email(msg, ria_generated_proposal, sender=sender_user)
-        #_log_user_email(msg, mooring_licence_application.applicant_obj.id, mooring_licence_application.applicant_obj.id, sender=sender_user, attachments=attachments)
+        log_mla_created_proposal_email(msg, ria_generated_proposal, sender=sender)
+        #_log_user_email(msg, mooring_licence_application.applicant_obj.id, mooring_licence_application.applicant_obj.id, sender=sender, attachments=attachments)
 
 
 def send_documents_upload_for_mooring_licence_application_email(request, proposal):
@@ -323,7 +308,7 @@ def send_documents_upload_for_mooring_licence_application_email(request, proposa
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_proposal_email(msg, proposal, sender=sender)
         #_log_user_email(msg, proposal.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -354,7 +339,7 @@ def send_compliance_due_date_notification(approval, compliance,):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.submitter, sender=sender)
     return msg
@@ -384,7 +369,7 @@ def send_compliance_overdue_notification(request, approval, compliance,):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.submitter, sender=sender)
     return msg
@@ -404,12 +389,7 @@ def send_invitee_reminder_email(approval, due_date, request=None):
         txt_template='mooringlicensing/emails_2/email_11.txt',
     )
     
-    sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-        
+    sender = settings.DEFAULT_FROM_EMAIL        
     context = {
         'public_url': get_public_url(),
         'approval': approval,
@@ -422,8 +402,8 @@ def send_invitee_reminder_email(approval, due_date, request=None):
 
     msg = email.send(to_address, context=context, attachments=[], cc=all_ccs, bcc=bcc,)
     if msg:
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 def send_expire_application_email(proposal, due_date,):
     if proposal.no_email_notifications:
@@ -454,7 +434,7 @@ def send_expire_application_email(proposal, due_date,):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -482,7 +462,7 @@ def send_expire_notification_to_assessor(proposal, due_date):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -514,7 +494,7 @@ def send_payment_reminder_email(proposal, request=None):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
 
     return msg
@@ -553,7 +533,7 @@ def send_expire_mooring_licence_application_email(proposal, reason, due_date,):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -591,7 +571,7 @@ def send_expire_mooring_licence_by_no_documents_email(proposal, reason, due_date
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -627,7 +607,7 @@ def send_expire_mla_notification_to_assessor(proposal, reason, due_date):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -681,7 +661,7 @@ def send_endorser_reminder_email(proposal, request=None):
         try:
             msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
             if msg:
-                sender = get_user_as_email_user(msg.from_email)
+                sender = settings.DEFAULT_FROM_EMAIL
                 log_proposal_email(msg, proposal, sender)
                 site_licensee_mooring.endorser_reminder_sent = True
                 site_licensee_mooring.save()
@@ -735,17 +715,12 @@ def send_approval_renewal_email_notification(approval):
     }
 
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-
     msg = email.send(proposal.applicant_obj.email, cc=[], attachments=[], context=context)
     if msg:
         from mooringlicensing.components.approvals.models import Approval
         if isinstance(approval, Approval):
-            _log_approval_email(msg, approval, sender=sender_user)
-            #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user, attachments=[])
+            _log_approval_email(msg, approval, sender=sender)
+            #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender, attachments=[])
 
 
 def send_application_approved_or_declined_email(proposal, decision, stickers_to_be_returned=[]):
@@ -860,7 +835,7 @@ def send_wla_approved_or_declined_email(proposal, decision):
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -931,7 +906,7 @@ def send_aaa_approved_or_declined_email(proposal, decision, stickers_to_be_retur
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1018,7 +993,7 @@ def send_aua_approved_or_declined_email_new_renewal(proposal, decision, stickers
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1085,7 +1060,7 @@ def send_aua_approved_or_declined_email_amendment_payment_not_required(proposal,
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1169,7 +1144,7 @@ def send_aua_approved_or_declined_email_amendment_payment_required(proposal, dec
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1258,7 +1233,7 @@ def send_au_summary_to_ml_holder(mooring_licence, au_proposal):
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=[], bcc=[],)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, mooring_licence, sender, attachments)
     return msg
 
@@ -1346,7 +1321,7 @@ def send_mla_approved_or_declined_email_new_renewal(proposal, decision, stickers
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1437,7 +1412,7 @@ def send_mla_approved_or_declined_email_swap_mooring(proposal, decision, sticker
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1501,7 +1476,7 @@ def send_mla_approved_or_declined_email_amendment_payment_not_required(proposal,
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1586,7 +1561,7 @@ def send_mla_approved_or_declined_email_amendment_payment_required(proposal, dec
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1627,7 +1602,7 @@ def send_aua_declined_by_endorser_email(proposal, request):
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=all_ccs, bcc=all_bccs,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments)
     return msg
 
@@ -1657,7 +1632,7 @@ def send_other_documents_submitted_notification_email(request, proposal):
     # Send email
     msg = email.send(to_address, context=context, attachments=attachments, cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender, attachments=attachments)
         #_log_user_email(msg, proposal.applicant_obj, proposal.applicant_obj, sender=sender, attachments=attachments)
 
@@ -1756,7 +1731,7 @@ def send_endorsement_of_authorised_user_application_email(request, proposal):
         # Send email
         msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
         if msg:
-            sender = get_user_as_email_user(msg.from_email)
+            sender = settings.DEFAULT_FROM_EMAIL
             log_proposal_email(msg, proposal, sender)
             msgs.append(msg)
 
@@ -1784,7 +1759,7 @@ def send_application_discarded_email(proposal, request):
     # Send email
     msg = email.send(to_address, context=context, attachments=[], cc=cc, bcc=bcc,)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 
@@ -1815,7 +1790,7 @@ def send_proposal_approver_sendback_email_notification(request, proposal):
 
     msg = email.send(proposal.assessor_recipients, context=context)
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         log_proposal_email(msg, proposal, sender)
     return msg
 

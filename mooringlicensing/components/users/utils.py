@@ -148,14 +148,11 @@ def _log_user_email(email_message, target_email_user, customer, sender=None, att
 
     customer = customer
 
-    staff = sender
-
     kwargs = {
         'subject': subject,
         'text': text,
         'email_user_id': target_email_user if target_email_user else customer,
         'customer': customer,
-        #'staff': staff,
         'to': to,
         'fromm': fromm,
         'cc': all_ccs

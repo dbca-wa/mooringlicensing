@@ -4,14 +4,6 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def get_user_as_email_user(sender):
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-    return sender_user
-
-
 def make_url_for_internal(url):
     if '-internal' not in url:
         if '-dev' in url:
