@@ -85,7 +85,7 @@ def send_amendment_email_notification(amendment_request, request, compliance, is
     if is_test:
         return
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
@@ -118,13 +118,8 @@ def send_reminder_email_notification(compliance, is_test=False):
         return
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-
-        _log_compliance_email(msg, compliance, sender=sender_user)
-        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_obj, sender=sender_user)
+        _log_compliance_email(msg, compliance, sender=sender)
+        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_obj, sender=sender)
 
 
 def send_internal_reminder_email_notification(compliance, is_test=False):
@@ -145,13 +140,8 @@ def send_internal_reminder_email_notification(compliance, is_test=False):
         return
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-
-        _log_compliance_email(msg, compliance, sender=sender_user)
-        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender_user)
+        _log_compliance_email(msg, compliance, sender=sender)
+        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
 
 def send_due_email_notification(compliance, is_test=False):
@@ -175,13 +165,8 @@ def send_due_email_notification(compliance, is_test=False):
         return
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-
-        _log_compliance_email(msg, compliance, sender=sender_user)
-        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender_user)
+        _log_compliance_email(msg, compliance, sender=sender)
+        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
 
 def send_internal_due_email_notification(compliance, is_test=False):
@@ -203,12 +188,8 @@ def send_internal_due_email_notification(compliance, is_test=False):
         return
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-        _log_compliance_email(msg, compliance, sender=sender_user)
-        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender_user)
+        _log_compliance_email(msg, compliance, sender=sender)
+        #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
 
 def send_compliance_accept_email_notification(compliance,request, is_test=False):
@@ -225,7 +206,7 @@ def send_compliance_accept_email_notification(compliance,request, is_test=False)
     if is_test:
         return
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
@@ -248,7 +229,7 @@ def send_external_submit_email_notification(request, compliance, is_test=False):
     if is_test:
         return
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
@@ -270,7 +251,7 @@ def send_submit_email_notification(request, compliance, is_test=False):
     if is_test:
         return
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_compliance_email(msg, compliance, sender=sender)
         #_log_user_email(msg, compliance.proposal.applicant_obj, compliance.holder_id, sender=sender)
 
@@ -303,17 +284,11 @@ def _log_compliance_email(email_message, compliance, sender=None):
 
     customer = compliance.holder_id
 
-    if isinstance(sender, EmailUser):
-        staff = sender
-    else:
-        staff = EmailUser.objects.get(sender)
-
     kwargs = {
         'subject': subject,
         'text': text,
         'compliance': compliance,
         'customer': customer,
-        'staff': staff.id,
         'to': to,
         'fromm': fromm,
         'cc': all_ccs

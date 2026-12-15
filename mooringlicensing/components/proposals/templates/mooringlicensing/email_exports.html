@@ -56,6 +56,7 @@
                             <option value="dcv_admission_report">DCV Admissions</option>
                             <option value="sticker_report">Stickers</option>
                             <option value="system_user_report">System Users</option>
+                            <option value="system_group_log_report">System Group Logs</option>
                             <option value="invoice_report">Invoice Report</option>
                         </select>
                     </div>
@@ -486,6 +487,50 @@
                             value="system_user" 
                             title="Email System Users Report">
                             Email System Users Report
+                        </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <form class="report_form" style="display:None" id="system_group_log_report" method="POST" onsubmit="submitReport('system_group_log_report')">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">System Group Logs Report</h3>
+                </div>
+                <div class="card-body collapse show">
+                    {% csrf_token %}
+                    <div class="row">
+                        <label class="col-sm-3 col-form-label">Action Time From</label>
+                        <div class="col-sm-3">
+                        <input class="system_group_log_field form-control" type="date" id="system_group_log_action_time_from" name="action_time_from">
+                        </div>
+                        <label class="col-sm-3 col-form-label">Action Time To</label>
+                        <div class="col-sm-3">
+                        <input class="system_group_log_field form-control" type="date" id="system_group_log_action_time_to" name="action_time_to">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <label class="col-sm-3 col-form-label">System Group</label>
+                        <div class="col-sm-6">
+                        <select class="system_group_log_field form-select" id="system_group_log_select" name="system_group">
+                            <option value="all">All</option>
+                            {% for i in system_groups %}
+                                <option value="{{i.id}}">{{i.name}}</option>
+                            {% endfor %}
+                        </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                        <button class="btn btn-primary"
+                            id="export_system_group_log" 
+                            type="submit" 
+                            name="export_model" 
+                            value="system_group_log" 
+                            title="Email System Group Logs Report">
+                            Email System Group Logs Report
                         </button>
                         </div>
                     </div>

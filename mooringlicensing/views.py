@@ -14,6 +14,7 @@ from mooringlicensing.components.proposals.models import Proposal, MooringBay
 from mooringlicensing.components.compliances.models import Compliance
 from mooringlicensing.components.main.models import JobQueue, Notice
 from mooringlicensing.components.payments_ml.models import FeeSeason
+from ledger_api_client.managed_models import SystemGroup
 from django.core.management import call_command
 from django.db.models import Q
 import os
@@ -173,6 +174,7 @@ class EmailExportsView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         context["sticker_fee_seasons"] = list(FeeSeason.objects.exclude(application_type__code__in=['dcvp','dcv']).distinct("name").values("name"))
         context["invoice_fee_source_type_select"] = [{'code':'application','name':'Application'},{'code':'sticker_action','name':'Sticker Action'}]
         context["invoice_status_select"] = [{'code':'settled','name':'Settled'},{'code':'not_settled','name':'Not Settled'},{'code':'voided','name':'Voided'}]
+        context["system_groups"] = list(SystemGroup.objects.values("id","name"))
         return context
 
     def get(self, request, *args, **kwargs):

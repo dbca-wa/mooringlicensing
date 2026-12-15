@@ -11,7 +11,7 @@ from mooringlicensing import settings
 from mooringlicensing.components.emails.emails import TemplateEmailBase, _extract_email_headers
 from mooringlicensing.components.main.models import FileExtensionWhitelist
 from ledger_api_client.ledger_models import EmailUserRO as EmailUser, EmailUserRO
-from mooringlicensing.components.emails.utils import get_user_as_email_user, get_public_url, make_http_https
+from mooringlicensing.components.emails.utils import get_public_url, make_http_https
 from django.core.files.base import ContentFile
 import os
 
@@ -97,13 +97,8 @@ def send_auth_user_mooring_removed_notification(approval, mooring_licence, stick
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context)
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_approval_expire_email_notification(approval):
@@ -128,13 +123,8 @@ def send_approval_expire_email_notification(approval):
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context)
     if msg:
         sender = settings.DEFAULT_FROM_EMAIL
-        try:
-            sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-        except:
-            sender_user = None
-
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_approval_cancelled_due_to_no_vessels_nominated_mail(approval, request=None):
@@ -158,19 +148,14 @@ def send_approval_cancelled_due_to_no_vessels_nominated_mail(approval, request=N
     }
 
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-
     to_address = approval.applicant_obj.email
     all_ccs = []
     bcc = approval.current_proposal.approver_recipients
 
     msg = email.send(to_address, context=context, attachments=[], cc=all_ccs, bcc=bcc,)
     if msg:
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
     return msg
 
@@ -205,19 +190,14 @@ def send_vessel_nomination_reminder_mail(approval, request=None):
     }
 
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
-
     to_address = approval.applicant_obj.email
     all_ccs = []
     bcc = []
 
     msg = email.send(to_address, context=context, attachments=[], cc=all_ccs, bcc=bcc,)
     if msg:
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
     return msg
     
@@ -250,14 +230,11 @@ def _log_approval_email(email_message, approval, sender=None, attachments=[]):
 
     customer = approval.current_proposal.proposal_applicant.email_user_id
 
-    staff = sender
-
     kwargs = {
         'subject': subject,
         'text': text,
         'approval': approval,
         'customer': customer,
-        #'staff': staff.id,
         'to': to,
         'fromm': fromm,
         'cc': all_ccs
@@ -312,14 +289,11 @@ def log_mla_created_proposal_email(email_message, proposal, sender=None):
 
     customer = proposal.applicant_obj
 
-    staff = sender
-
     kwargs = {
         'subject': subject,
         'text': text,
         'proposal': proposal,
         'customer': customer,
-        'staff': staff.id,
         'to': to,
         'fromm': fromm,
         'cc': all_ccs
@@ -394,7 +368,7 @@ def send_dcv_permit_mail(dcv_permit, invoice, request):
         bcc=bcc,
     )
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         email_data = _extract_email_headers(msg, sender=sender)
 
 
@@ -449,7 +423,7 @@ def send_dcv_admission_mail(dcv_admission, invoice, request):
         bcc=bcc,
     )
     if msg:
-        sender = get_user_as_email_user(msg.from_email)
+        sender = settings.DEFAULT_FROM_EMAIL
         email_data = _extract_email_headers(msg, sender=sender)
 
 
@@ -471,16 +445,11 @@ def send_approval_cancel_email_notification(approval):
         'details': approval.cancellation_details,
     }
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
     all_ccs = []
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context)
     if msg:
-        sender = settings.DEFAULT_FROM_EMAIL
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_approval_suspend_email_notification(approval, request=None):
@@ -511,16 +480,11 @@ def send_approval_suspend_email_notification(approval, request=None):
         'to_date': to_date
     }
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
     all_ccs = []
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context)
     if msg:
-        sender = settings.DEFAULT_FROM_EMAIL
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_approval_surrender_email_notification(approval, request=None, already_surrendered=True, stickers_to_be_returned=[]):
@@ -556,18 +520,12 @@ def send_approval_surrender_email_notification(approval, request=None, already_s
         'stickers_to_be_returned': stickers_to_be_returned,
     }
     sender = settings.DEFAULT_FROM_EMAIL
-    try:
-        sender_user = EmailUser.objects.filter(email__iexact=sender, is_active=True).order_by('-id').first()
-    except:
-        sender_user = None
     all_ccs = []
     bccs = proposal.assessor_recipients
-
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context, bcc=bccs)
     if msg:
-        sender = settings.DEFAULT_FROM_EMAIL
-        _log_approval_email(msg, approval, sender=sender_user)
-        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender_user)
+        _log_approval_email(msg, approval, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_swap_moorings_application_created_notification(mooring_licence, request):
@@ -590,7 +548,7 @@ def send_swap_moorings_application_created_notification(mooring_licence, request
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=all_bccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, mooring_licence, sender=sender, attachments=attachments)
         #_log_user_email(msg, mooring_licence.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -660,7 +618,7 @@ def send_reissue_ml_after_sale_recorded_email(approval, request, vessel_ownershi
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=all_bccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
         #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -698,9 +656,9 @@ def send_reissue_wla_after_sale_recorded_email(approval, request, vessel_ownersh
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=all_bccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
-       #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
+        #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
 
 def send_reissue_aup_after_sale_recorded_email(approval, request, vessel_ownership, stickers_to_be_returned):
@@ -739,7 +697,7 @@ def send_reissue_aup_after_sale_recorded_email(approval, request, vessel_ownersh
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=all_bccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
         #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -779,7 +737,7 @@ def send_reissue_aap_after_sale_recorded_email(approval, request, vessel_ownersh
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=all_bccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
         #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -818,7 +776,7 @@ def send_sticker_replacement_email(request, old_sticker_numbers, approval, invoi
 
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, bcc=bcc, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
         #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
 
@@ -884,6 +842,6 @@ def send_aup_revoked_due_to_relinquishment_email(request, authorised_user_permit
     all_ccs = []
     msg = email.send(proposal.applicant_obj.email, cc=all_ccs, context=context, attachments=attachments)
     if msg:
-        sender = request.user if request else settings.DEFAULT_FROM_EMAIL
+        sender = settings.DEFAULT_FROM_EMAIL
         _log_approval_email(msg, approval, sender=sender, attachments=attachments)
         #_log_user_email(msg, approval.applicant_obj, proposal.applicant_obj, sender=sender)
