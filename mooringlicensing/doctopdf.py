@@ -1,7 +1,7 @@
 import os
 
 from django.conf import settings
-from docxtpl import DocxTemplate
+from docform import DocxTemplate
 from mooringlicensing.components.main.models import GlobalSettings
 
 
